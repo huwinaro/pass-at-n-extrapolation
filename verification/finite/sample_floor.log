@@ -1,0 +1,9 @@
+B=53, d=52, half-gap>0.01026, chi<4.83e-31, risk>0.01 through m=5000000000000000000000000000
+B=58, d=51, half-gap>0.01155, chi<1.42e-24, risk>0.01 through m=50000000000000000000000
+B=64, d=51, half-gap>0.01155, chi<2.87e-21, risk>0.01 through m=20000000000000000000
+B=96, d=51, half-gap>0.01155, chi<4.07e-13, risk>0.01 through m=100000000000
+B=128, d=50, half-gap>0.01299, chi<2.58e-9, risk>0.01 through m=80000000
+B=160, d=50, half-gap>0.01299, chi<1.98e-7, risk>0.01 through m=900000
+B=192, d=49, half-gap>0.01458, chi<5.77e-6, risk>0.01 through m=30000
+B=58, d=57, half-gap>0.005508, chi<5.22e-34, risk>0.005 through m=60000000000000000000000000000000
+PASS 8 finite-sample bounds in both models

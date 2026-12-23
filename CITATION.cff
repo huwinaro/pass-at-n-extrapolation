@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying manuscript when using these results."
+title: "Verification code for Sharp minimax error for pass@N extrapolation"
+type: software
+authors:
+  - family-names: Kim
+    given-names: Wonho
+    affiliation: "Pohang University of Science and Technology (POSTECH)"
+preferred-citation:
+  type: unpublished
+  title: "Sharp minimax error for pass@N extrapolation"
+  authors:
+    - family-names: Kim
+      given-names: Wonho
+      affiliation: "Pohang University of Science and Technology (POSTECH)"
+  year: 2026
+  doi: "10.5281/zenodo.25556987"
+  url: "https://doi.org/10.5281/zenodo.25556987"

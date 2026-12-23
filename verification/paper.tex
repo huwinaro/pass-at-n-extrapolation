@@ -1,0 +1,1573 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=27mm,footskip=13mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathrsfs,booktabs,graphicx}
+\usepackage{microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{pdfauthor={Wonho Kim},pdfdisplaydoctitle=true}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{1.4em}
+\raggedbottom
+\newsavebox{\eqbox}
+\newcommand{\fitmath}[1]{%
+  \sbox{\eqbox}{$\displaystyle #1$}%
+  \ifdim\wd\eqbox>\dimexpr\linewidth-3.7em\relax
+    \resizebox{\dimexpr\linewidth-3.7em\relax}{!}{\usebox{\eqbox}}%
+  \else\usebox{\eqbox}\fi}
+\newsavebox{\tabbox}
+\newcommand{\fittable}[1]{%
+  \sbox{\tabbox}{#1}%
+  \ifdim\wd\tabbox>\linewidth
+    \resizebox{\linewidth}{!}{\usebox{\tabbox}}%
+  \else\usebox{\tabbox}\fi}
+
+\hypersetup{pdftitle={Sharp minimax error for pass@N extrapolation}}
+\title{Sharp minimax error for pass@N extrapolation}
+\author{Wonho Kim\\[3pt]
+  \small Pohang University of Science and Technology (POSTECH)\\[1pt]
+  \small\href{mailto:huwinaro@postech.ac.kr}{\texttt{huwinaro@postech.ac.kr}}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Suppose we observe $B$ conditionally independent attempts on each of $m$ tasks. How accurately can we estimate the probability of at least one success in $N>B$ attempts? We study worst-case expected absolute error for a fixed benchmark and for independently sampled tasks. The effective polynomial degree $D$ solves $2B I(D/B)=\min\{\log m,B\log4\}$, where $I$ is the rate function for a fair random sign. When $N/B\to\infty$, the minimax error is asymptotic, with ratio one, to the best uniform error of approximating $p^N$ by a polynomial of degree $\lfloor D\rfloor$ on $[0,1]$. We give its binomial prefactor when the error vanishes. For arbitrary $N>B$ we determine the limiting risk at the transition and the leading logarithm wherever the risk tends to zero. The transition is governed by uniform approximation of a Gaussian by entire functions of bounded exponential type. The proof uses a positive binomial mixture to control the testing distance, and a pair of Chebyshev modes to control the largest value of the estimator. With 16 attempts per task, two explicit populations have identical count laws but pass@1000 values of 0.359 and 0.868. At this horizon, 58 attempts are necessary and sufficient to limit the population ambiguity to one percentage point when the count law is known. With 128 tasks and 256 attempts per task, we strengthen a previous lower bound on the population error from 0.00790706 to 0.0511 and prove the latter bound for fixed tasks as well. At 128 attempts per task the worst-case expected absolute error still exceeds one percentage point at 500 million tasks.
+\end{abstract}
+\pdfbookmark[0]{1. What a finite benchmark can resolve}{sec1}
+\section*{1. What a finite benchmark can resolve}
+
+A task fails on an individual attempt with probability $p$. Conditionally on $p$, fresh attempts are independent. The probability of at least one success in $N$ attempts is $1-p^N$. We study the mean of $p^N$ across tasks. Subtracting the estimate from one gives exactly the same absolute error for pass@N.
+
+For positive integers $m,B,N$ with $B<N$, observe counts of failures
+
+\begin{equation}
+\fitmath{X_i\mid p_i\sim\operatorname{Bin}(B,p_i),\qquad 1\le i\le m,}
+\end{equation}
+
+independent conditionally on the probabilities. In the population experiment the $p_i$ are independent draws from an arbitrary common probability measure $P$ on $[0,1]$. We observe the row labels and the trial outcomes. A fresh population row carries no task features or persistent identity that could link it to previous draws. In the fixed experiment the probabilities are arbitrary numbers in $[0,1]$ attached to the labeled tasks. The respective targets are
+
+\begin{equation}
+\fitmath{T_{\rm pop}=\int p^N\,dP(p),\qquad T_{\rm fix}=\frac1m\sum_{i=1}^m p_i^N.}
+\end{equation}
+
+For either target let $R$ denote the minimax expected absolute error, the infimum over estimators of the supremum of $\mathbb E|\widehat T-T|$ over the stated parameter set. We write $R_{\rm pop}$ and $R_{\rm fix}$ when a distinction is needed. The results allow adaptive access to at most $m$ tasks with at most $B$ attempts per task and no smaller total budget. In the fixed experiment the target always averages over all $m$ tasks.
+
+For an example, suppose we know the exact distribution of failure counts from 16 attempts. Can we distinguish a population with pass@1000 below 36 percent from one above 86 percent? Figure 1 gives a pair for which the answer is no. With the same 16 attempts, the largest ambiguity for pass@100 is only about 2.37 percentage points. This distinction concerns identification. With a finite number of tasks even the count law must be estimated. Section B.14 shows that even 192 attempts on each of 600,000 tasks cannot guarantee an expected absolute error of one percentage point for pass@1000.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{figures/fig1.pdf}
+\caption{Two populations with the same observable law. Each point on the left is an atom, with its mass on the vertical axis. The distributions of failure counts on the right coincide at every integer. Appendix B constructs the rational masses and checks all 17 equalities. The vertical scales are logarithmic.}
+\end{figure}
+
+\pdfbookmark[1]{1.1. Main results}{sec2}
+\subsection*{1.1. Main results}
+
+All logarithms are natural. For $0\le t\le1$, real $n>0$ and $0\le u\le n$ write
+
+\begin{equation}
+\fitmath{I(t)=\frac{(1+t)\log(1+t)+(1-t)\log(1-t)}2,\qquad H_n(u)=n I(u/n),}
+\end{equation}
+
+using $0\log0=0$. Put $L=\log m$ and define
+
+\begin{equation}
+\fitmath{D=B I^{-1}\left(\min\left\{\frac{L}{2B},\log2\right\}\right),\qquad d_*=\lfloor D\rfloor.}
+\end{equation}
+
+Thus $0\le D\le B$ and $H_B(D)=\min(L/2,B\log2)$. The distinction between the number of observations per task and the effective degree can be large. For $m\to\infty$ with $L=o(B)$ we have $D\sim\sqrt{BL}$, whereas $m\ge4^B$ gives $D=B$.
+
+Let $E_d(N)$ be the least uniform error of a real polynomial of degree at most $d$ for $p^N$ on $[0,1]$. Let $A(s)$ be the least uniform error on the real line for
+
+\begin{equation}
+\fitmath{f(x)=e^{-x^2/4}}
+\end{equation}
+
+by entire functions of exponential type at most $s$, real and bounded on the real line. Type is in angular frequency, so $\cos(sx)$ has type $s$. Section 4 proves that $A$ decreases continuously and strictly from $1/2$ to zero.
+
+\textbf{Theorem 1.1.} Let $m,N\to\infty$ and $1\le B<N$ vary arbitrarily. For each of the two experiments,
+
+\begin{equation}
+\fitmath{R=A(D/\sqrt N)+o(1).}
+\end{equation}
+
+If $D/\sqrt N\to\infty$, then
+
+\begin{equation}
+\fitmath{-\log R=(1+o(1))\min\{L/2,\,2H_N(D)\}.}
+\end{equation}
+
+\textbf{Theorem 1.2.} Under the same assumptions, if $N/B\to\infty$, then
+
+\begin{equation}
+\fitmath{R=(1+o(1))E_{d_*}(N).}
+\end{equation}
+
+When also $D/\sqrt N\to\infty$, set $K=d_*+1$ and $r=(N-K)/(N+K+1)$. Then
+
+\begin{equation}
+\fitmath{R\sim \frac{2}{1-r^2}\,4^{-N}\binom{2N}{N+K}.}
+\end{equation}
+
+More generally, for each fixed $\epsilon>0$, uniformly for $|N/B-2|\ge\epsilon$,
+
+\begin{equation}
+\fitmath{R\asymp_\epsilon m^{-1/2}+E_{d_*}(N).}
+\end{equation}
+
+Here the comparison constants may depend only on $\epsilon$. On $N/B\ge2+\epsilon$ the first summand is negligible. The full logarithmic formula of Theorem 1.1 applies also when $N/B\to2$.
+
+One choice of polynomial score, found by minimizing a convex upper bound, attains the assertions of both theorems. Section 3 specifies this estimator using only $m,B,N$.
+
+The equivalent in Theorem 1.2 makes no assumption on $L/B$. For example, if $L=o(B)$, $N/B\to\infty$, $BL/N\to\infty$ and $L^2=o(N)$, it reduces to
+
+\begin{equation}
+\fitmath{R\sim\frac{m^{-B/N}}{2\sqrt{\pi BL/N}}.}
+\end{equation}
+
+Indeed $D^2=BL+O(L^2)$ by expansion at zero, $2H_N(K)=BL/N+o(1)$ and $1-r^2\sim4D/N$. Stirling's formula gives the claim. The additional smallness condition on $L^2/N$ is used here to replace an exponential by a simpler one.
+
+\pdfbookmark[1]{1.2. The transition}{sec3}
+\subsection*{1.2. The transition}
+
+Since $I(t)/t^2$ extends continuously with positive finite values to $[0,1]$, we have $D^2\asymp\min\{B^2,B\log m\}$. Theorem 1.1 recovers consistency exactly when $N=o(\min\{B^2,B\log m\})$. It also resolves the nonzero errors between consistency and the limit $1/2$.
+
+For instance, take $B/\sqrt N\to b\in(0,\infty)$ and $L/B\to\ell\in[0,\infty]$. The limiting error is
+
+\begin{equation}
+\fitmath{A\left(b I^{-1}(\min\{\ell/2,\log2\})\right).}
+\end{equation}
+
+At this depth even arbitrarily many tasks leave a positive limiting error $A(b)$. In contrast, if $B/\sqrt N\to\infty$, $N/B\to\infty$ and $BL/N\to c\in(0,\infty)$, the limit is $A(\sqrt c)$. Thus the constant $c$ for a specified limiting error $\eta\in(0,1/2)$ in this second regime is uniquely determined as $A^{-1}(\eta)^2$.
+
+\pdfbookmark[1]{1.3. Previous results}{sec4}
+\subsection*{1.3. Previous results}
+
+Dewasurendra \cite{r1} identifies the largest possible population ambiguity at known count law as $2E_B(N)$ and relates the $B^2$ extrapolation scale to the monomial estimates of Newman and Rivlin \cite{r2}. Singh and Singh \cite{r3} analyze identification at a specified count law using the truncated Hausdorff moment problem. Ye \cite{r4} constructs variance-adaptive confidence regions for functionals of a fixed benchmark. More generally, learning a distribution from binomial mixtures and estimating one functional of a mixing law have been studied in \cite{r5,r6}.
+
+Zhang, Wen and Chen [7, Theorems 1--4] establish the count-law diameter for continuous functionals, the reduction for adaptive depth caps and the consistency criterion for both experiments. Writing $H=\min\{B^2,B\log m\}$, their population bounds give the exponential order $\exp(-\Theta(H/N))$ in the consistent regime. They also prove convergence to $1/2$ when $N/H\to\infty$. We use the same statistical model and absolute loss. Theorem 1.1 gives the intervening risk curve and the leading exponent. Theorem 1.2 determines the error up to a factor tending to one for diverging extrapolation ratios.
+
+The fixed-ratio limit of $E_d(N)$ is an instance of the Bernstein--Ganzburg approximation theory [8, Theorems 1.1(a) and 1.2]. By symmetrization it is the error for $(1-x^2/(4N))^N$ on $[-2\sqrt N,2\sqrt N]$ at degree $2d$. We give a direct proof with finite-period bounds. Newman and Rivlin \cite{r2} compare $E_d(N)$ with a binomial tail up to constants, by applying their theorem for $x^{2N}$ on $[-1,1]$ at degree $2d$. Section 5 obtains a relative equivalent by comparing successive coefficients with a geometric sequence. The extremal residual in that comparison is the real part of a finite Blaschke product, a classical construction related to Carathéodory--Fejér approximation \cite{r9}.
+
+\pdfbookmark[1]{1.4. Why the degree solves an entropy equation}{sec5}
+\subsection*{1.4. Why the degree solves an entropy equation}
+
+Matching moments through degree $d$ can hide a target gap $2E_d(N)$. To use this fact at $d<B$ one must control what remains visible in $m$ counts. Section 2 bounds each count-probability difference by a common binomial mixture times a factor of order $e^{-H_B(d+1)}$. Squaring this factor in a testing argument puts the boundary at $2H_B(D)=L$ until $D$ reaches $B$.
+
+For estimation, polynomial scores have a bias given by approximation error. Their largest value can grow exponentially with degree. Section 3 uses the same function $H_B$ to bound this growth. The two estimates suffice for Theorem 1.1. For a relative equivalent, even a power of $D^2/B$ in the score bound can cost too much. In Section 7 a higher Chebyshev mode with a small coefficient cancels the large contribution near the endpoint of a coefficient integral. Sections 8 and 9 turn this estimate into Theorem 1.2. Section 10 gives finite programs enclosing $A(s)$. Section 11 applies the same approximation arguments to the degree required for approximating a decreasing exponential. Appendix A gives an exponentially small bound for the error of a Hankel approximation. Appendix B proves differentiability of the Gaussian error curve, quantifies finite-horizon rounding and certifies ambiguity at 259 choices of horizon and budget. Sections B.12--B.15 give lower bounds for finite samples, including the four budgets of [7, Table 2].
+
+\pdfbookmark[0]{2. What moment matching hides in a finite sample}{sec6}
+\section*{2. What moment matching hides in a finite sample}
+
+\pdfbookmark[1]{2.1. Counts, sampling policies and exact matching}{sec7}
+\subsection*{2.1. Counts, sampling policies and exact matching}
+
+Conditionally on its failure count, each row of $B$ trials has a uniformly random ordering, independently across rows. This statement holds also after integrating over any law of the probabilities. Given the full counts, randomize these orders and reveal outcomes as requested by an adaptive policy. For the population model use the next row whenever a fresh task is requested. For fixed tasks use the row with the requested label. This simulates the policy's entire observation history. Conversely, collecting all counts is allowed. This proves equality of the minimax errors with and without adaptive sampling under the stated caps \cite{r7}.
+
+Write $Q_P$ for the law of a single count from mixing law $P$ and
+
+\begin{equation}
+\fitmath{K_l(p)=\binom Bl p^l(1-p)^{B-l},\qquad Q_P(l)=\int K_l(p)\,dP(p),\qquad 0\le l\le B.}
+\end{equation}
+
+The $K_l$ form a basis for polynomials through degree $B$. Indeed, substituting $p=z/(1+z)$ and multiplying by $(1+z)^B$ gives the monomials $\binom Bl z^l$.
+
+For $0\le d<N$ there exist probability laws $P_+$ and $P_-$ matching all moments through degree $d$ and satisfying
+
+\begin{equation}
+\fitmath{\int p^N\,d(P_+-P_-)(p)=2E_d(N).}
+\end{equation}
+
+To see this, on the span of $p^N$ and the degree-$d$ polynomials define a functional that annihilates the polynomials and takes value $E_d(N)$ at $p^N$. It has norm one by the definition of distance. Extend with the same norm by Hahn--Banach and represent the extension by a signed measure on $[0,1]$. Its positive and negative parts each have mass $1/2$ since it annihilates constants. Doubling them gives the laws. Conversely, subtracting any degree-$d$ polynomial gives the matching upper bound on their gap. At $d=B$ this proves the exact worst-case population diameter \cite{r1,r7}.
+
+\pdfbookmark[1]{2.2. A common mixture bound}{sec8}
+\subsection*{2.2. A common mixture bound}
+
+The following estimate controls count probabilities even in the tails. The dominating distribution is itself a mixture in the experiment.
+
+\textbf{Lemma 2.1.} Suppose $P_+,P_-$ match moments through degree $d<B$ and put $j=d+1$. If $H_B(j)\ge1$, some probability law $P_0$ on $[0,1]$ satisfies
+
+\begin{equation}
+\fitmath{|Q_{P_+}(l)-Q_{P_-}(l)|\le10e^{-H_B(j)}Q_{P_0}(l),\qquad 0\le l\le B.}
+\end{equation}
+
+\textbf{Proof.} Lift each probability law symmetrically to the circle by $p=(1+\cos\theta)/2$, splitting equally between the two angles. The difference $\nu$ of the lifts has total variation norm at most two. Its Fourier coefficients vanish for $|k|<j$ because $\cos(k\theta)$ has degree $|k|$ in $p$.
+
+Fix $v>0$ with $jv\ge1$. First construct a real signed measure $\eta$ satisfying
+
+\begin{equation}
+\fitmath{\widehat\eta(k)=\frac{\widehat\nu(k)}{\cosh(kv)},\qquad \|\eta\|_{\rm TV}\le10e^{-jv}.}
+\end{equation}
+
+For $u>0$, let $P_r(\theta)=(1-r^2)/(1-2r\cos\theta+r^2)$ be the Poisson kernel at $r=e^{-u}$. Its Fourier coefficients are $r^{|k|}$ by geometric summation, with normalized measure $d\theta/(2\pi)$. The signed measure
+
+\begin{equation}
+\fitmath{d\mu_u(\theta)=\frac{2e^{-ju}}{1+e^{-2ju}}\cos(j\theta)P_r(\theta)\frac{d\theta}{2\pi}}
+\end{equation}
+
+has variation at most $2e^{-ju}$ and Fourier coefficients $e^{-u|k|}$ at every $|k|\ge j$. Convolve $\nu$ with $2\sum_{a\ge0}(-1)^a\mu_{(2a+1)v}$. Summing the geometric series gives the asserted coefficients. The variation is at most $8e^{-jv}/(1-e^{-2jv})$.
+
+Write $k_l(\theta)=K_l((1+\cos\theta)/2)$. On shifting the argument to $\theta+iv$, taking the real part multiplies each cosine coefficient by $\cosh(kv)$. Thus
+
+\begin{equation}
+\fitmath{Q_{P_+}(l)-Q_{P_-}(l)=\int\operatorname{Re} k_l(\theta+iv)\,d\eta(\theta).}
+\end{equation}
+
+The shift has a useful absolute value. From $|1\pm\cos(\theta+iv)|=\cosh v\pm\cos\theta$ we get
+
+\begin{equation}
+\fitmath{|k_l(\theta+iv)|=(\cosh v)^B K_l(y),\qquad y=\frac{1+\cos\theta/\cosh v}{2}.}
+\end{equation}
+
+Take $P_0$ to be the image of normalized $|\eta|$ under this last map. If $\eta=0$ take any $P_0$. The bound follows with factor $10\exp(B\log\cosh v-jv)$. For $j<B$ choose $v=\operatorname{arctanh}(j/B)$. Differentiation gives
+
+\begin{equation}
+\fitmath{H_B(j)=\sup_{v\ge0}\{jv-B\log\cosh v\},}
+\end{equation}
+
+with the supremum attained at this choice. In particular $jv\ge H_B(j)\ge1$. For $j=B$ let $v\to\infty$. The mixture tends to a point mass at $1/2$ when $\eta\ne0$ since the range of $y$ shrinks uniformly. This proves the lemma.
+
+\pdfbookmark[1]{2.3. A finite testing bound}{sec9}
+\subsection*{2.3. A finite testing bound}
+
+For two probability laws on a finite set write $\operatorname{TV}(Q_1,Q_2)=\frac12\sum_l|Q_1(l)-Q_2(l)|$. If the targets differ by $2a$, any estimator has maximum risk at least $a(1-\operatorname{TV}(Q_1,Q_2))$. Indeed the average of the two expected errors is bounded below by integrating half the sum of the two pointwise losses against the smaller of the two masses at each outcome.
+
+\textbf{Proposition 2.2.} Suppose $d<B$ and $H_B(d+1)\ge1$. For $0<\delta<1$ put
+
+\begin{equation}
+\fitmath{V=\min\left(1,\frac12\sqrt{\exp\left(100m e^{-2H_B(d+1)}/\delta\right)-1}\right).}
+\end{equation}
+
+Then
+
+\begin{equation}
+\fitmath{R_{\rm pop}\ge(1-\delta)(1-V)E_d(N),\qquad R_{\rm fix}\ge(1-\delta)(1-V)E_d(N)-\frac1{2\sqrt m}.}
+\end{equation}
+
+For $d=B$ the sharper bound $\min(R_{\rm pop},R_{\rm fix})\ge E_B(N)$ holds for every positive integer $m$.
+
+\textbf{Proof.} Take the laws of Section 2.1 and replace each by $(1-\delta)P_\pm+\delta P_0$ with $P_0$ from Lemma 2.1. The difference of their targets becomes $2(1-\delta)E_d(N)$. The chi-square divergence between the two resulting count laws is at most $100e^{-2H_B(d+1)}/\delta$. Indeed the squared difference at $l$ is at most $100e^{-2H_B(d+1)}Q_{P_0}(l)^2$, and the denominator is at least $\delta Q_{P_0}(l)$. Terms where both probabilities vanish contribute zero.
+
+For probability vectors $q,r$ with $q$ supported on the support of $r$, $1+\chi^2(q,r)=\sum_l q(l)^2/r(l)$ multiplies under products. Also $\operatorname{TV}(q,r)\le\frac12\sqrt{\chi^2(q,r)}$ by Cauchy--Schwarz. This gives the displayed $V$ and the population inequality.
+
+For fixed tasks, independently draw their $m$ probabilities from either of the two modified laws. The worst-case risk dominates the average under these two priors. Under either prior the expected absolute difference between the empirical and population targets is at most $1/(2\sqrt m)$ by the variance bound for a mean of independent variables in $[0,1]$. The triangle inequality gives the claim. When $d=B$ the original count laws agree exactly. This gives the population claim. For the fixed bank, take an estimator clipped to $[0,1]$, which never raises absolute loss. Its mean $a$ is the same under both product priors on the labeled task probabilities. The two prior means of the random fixed-bank target differ by $2E_B(N)$. Under either prior, Jensen's inequality bounds the mean absolute error below by $|a-\mathbb E T_{\rm fix}|$. At least one of these errors is at least $E_B(N)$. The supremum over deterministic banks dominates that prior average.
+
+\pdfbookmark[1]{2.4. The sampling lower bound}{sec10}
+\subsection*{2.4. The sampling lower bound}
+
+There is an absolute $c>0$ such that both risks are at least $c/\sqrt m$. For the population experiment take laws on $\{0,1\}$ with masses at one equal to $1/2$ and $1/2+c_0/\sqrt m$. The count of each task identifies its atom, and the chi-square divergence for one such observation relative to the first law is $4c_0^2/m$.
+
+For the fixed experiment give all tasks probability $p=1-1/(2N)$ or all probability $p-c_0/(N\sqrt m)$. The divergence of the second Bernoulli law relative to the first is $c_0^2/(N^2 m p(1-p))\le4c_0^2/(mN)$. Even with all $mB$ trials the product total variation is bounded away from one for small fixed $c_0>0$, by the preceding product bound. The two targets differ by at least $c_0/(4\sqrt m)$ by the mean value theorem, since $(1-1/N)^{N-1}\ge1/4$ for $N\ge2$. The testing inequality proves the assertion in both models.
+
+\pdfbookmark[0]{3. Estimation by polynomial scores}{sec11}
+\section*{3. Estimation by polynomial scores}
+
+For a polynomial $P$ of degree at most $B$ write $P(p)=\sum_{l=0}^B u_l K_l(p)$ and let $\|P\|_B=\max_l|u_l|$. This notation always means the largest absolute coefficient in degree $B$, independently of the actual degree of $P$. The statistic
+
+\begin{equation}
+\fitmath{\widehat T=\frac1m\sum_{i=1}^m u_{X_i}}
+\end{equation}
+
+has conditional expectation $m^{-1}\sum_i P(p_i)$. In either experiment the unconditional bias is at most $\|p^N-P\|_\infty$ on $[0,1]$, and the expected deviation about the mean is at most $\|P\|_B/\sqrt m$ by independence. In particular,
+
+\begin{equation}
+\fitmath{R\le\|p^N-P\|_\infty+m^{-1/2}\|P\|_B.}
+\end{equation}
+
+This inequality specifies an estimator without choosing a cutoff or any asymptotic constants. Take a minimizer of the finite-dimensional convex problem
+
+$ U_{m,B,N}=\min_{\deg P\le B}\left\{\|p^N-P\|_\infty+m^{-1/2}\|P\|_B\right\}. $
+
+A minimizer exists because the objective is continuous and tends to infinity with the largest absolute coefficient. Use its coefficients as the scores, optionally clipping the final output to $[0,1]$. All statistical upper bounds below bound $U_{m,B,N}$ itself. For example, a sum of separate coefficient bounds is an upper bound on the norm of the combined score by the triangle inequality. Thus the worst-case risk of this one estimator lies between $R$ and $U_{m,B,N}$ and has the same limits and comparisons as $R$.
+
+\pdfbookmark[1]{3.1. A coefficient integral}{sec12}
+\subsection*{3.1. A coefficient integral}
+
+\textbf{Lemma 3.1.} Let $d=\deg P\le B$. For real $B'=(1-\alpha)B$ with $0<\alpha<1$ and $d\le B'$,
+
+\begin{equation}
+\fitmath{\|P\|_B\le C\alpha^{-1/2}e^{H_{B'}(d)}\|P\|_\infty.}
+\end{equation}
+
+Without a restriction on $d$ other than $d\le B$ one has $\|P\|_B\le C\sqrt B\,e^{H_B(d)}\|P\|_\infty$. Here and below $C,c$ denote positive absolute constants whose values can change from line to line.
+
+\textbf{Proof.} Normalize $\|P\|_\infty=1$. By the Bernstein basis calculation,
+
+\begin{equation}
+\fitmath{u_l=\binom Bl^{-1}[z^l](1+z)^B P\left(\frac z{1+z}\right).}
+\end{equation}
+
+For $0<l<B$ put $u=l/B$, $r=u/(1-u)$, $a=2\sqrt{u(1-u)}$ and $z=r e^{i\theta}$. In Cauchy's integral formula the factor from dividing by $\binom Bl r^l$ after normalizing by $(1+r)^B$ satisfies
+
+\begin{equation}
+\fitmath{\frac{(1+r)^B}{\binom Bl r^l}\le C a\sqrt B}
+\end{equation}
+
+by Stirling's inequalities. The endpoint coefficients are just values of $P$.
+
+Let $x=a|\sin(\theta/2)|$ and $v(x)=\operatorname{arctanh}x$ for $0\le x<1$. We have $|1+z|/(1+r)=\sqrt{1-x^2}$. With $y=z/(1+z)$ the sum of distances $|y|+|1-y|$ equals $(1-x^2)^{-1/2}$. Write $y=(2+w+w^{-1})/4$ with $|w|\ge1$. The same sum of distances is $(|w|+|w|^{-1})/2$, so $\log|w|=v(x)$. The maximum principle applied to $w^{-d}P(y)$ on $|w|\ge1$, including infinity, gives
+
+\begin{equation}
+\fitmath{\frac{|(1+z)^B P(y)|}{(1+r)^B}\le(1-x^2)^{B/2}e^{d v(x)}.}
+\end{equation}
+
+At $z=-1$ use limits. Maximizing the right side gives $e^{H_B(d)}$ by the variational formula of Lemma 2.1, since $\cosh(v(x))=(1-x^2)^{-1/2}$. This proves the second estimate.
+
+For the first estimate retain a factor $(1-x^2)^{\alpha B/2}$ and maximize the rest, giving $e^{H_{B'}(d)}$. Since $|\sin(\theta/2)|\ge|\theta|/\pi$ for $|\theta|\le\pi$, the retained factor integrates to at most $C/(a\sqrt{\alpha B})$. Multiplication by the prefactor proves the lemma.
+
+The use of this coefficient circle for a single Chebyshev mode also appears in [7, Lemma A.1]. To see the effect of retaining $H_B$ in the calculation, let $j\ge1$ and set $C_j(p)=\cos(j\arccos(2p-1))$. Then
+
+\begin{equation}
+\fitmath{\|C_j\|_B\ge e^{H_B(j)}/2,\qquad j\le B.}
+\end{equation}
+
+Indeed at $p=(1+\cosh v)/2$ with $v>0$ one has $C_j(p)=\cosh(jv)$ and $\sum_l|K_l(p)|=(\cosh v)^B$. Optimize the ratio. Section 7 will use a small change in the polynomial to obtain a uniform upper estimate at this exponential scale.
+
+\pdfbookmark[0]{4. The Gaussian transition}{sec13}
+\section*{4. The Gaussian transition}
+
+We give a direct proof of the approximation limit used in the statistical argument. It also yields finite enclosures for the limiting constant and justifies inversion at any fixed error strictly between zero and $1/2$.
+
+\pdfbookmark[1]{4.1. Exponential type}{sec14}
+\subsection*{4.1. Exponential type}
+
+Let $\mathcal B_s$ denote the class of entire functions of exponential type at most $s$ that are bounded and real on the real axis. Thus for every $\epsilon>0$, $|F(z)|\le C_\epsilon e^{(s+\epsilon)|z|}$. On this class,
+
+\begin{equation}
+\fitmath{|F(x+iy)|\le\|F\|_\infty e^{s|y|},\qquad \|F\|_\infty=\sup_{x\in\mathbb R}|F(x)|.}
+\end{equation}
+
+For completeness, $G(z)=F(z)e^{i(s+\epsilon)z}$ is bounded on the real axis and on the positive imaginary axis. In each upper quadrant, with central angle $\theta_0$, multiply by $\exp(-\delta(e^{-i\theta_0}z)^{3/2})$ using the branch real on the central ray. The multiplier decays uniformly on large circular arcs because the real part of the power is at least $|z|^{3/2}\cos(3\pi/8)$. The maximum principle followed by $\delta\downarrow0$ bounds $G$ on the upper half-plane. Applying the same principle there to $G(z)iT/(z+iT)$ on large half-disks and then sending $T\to\infty$ bounds $G$ by $\|F\|_\infty$. Let $\epsilon\downarrow0$ and reflect to the lower half-plane.
+
+A minimizing sequence for $A(s)=\inf_{F\in\mathcal B_s}\|f-F\|_\infty$ is uniformly bounded on the line and locally bounded on the plane. The preceding growth bound and compactness on compact subsets yield a minimizer, which may be taken even by reflection. Since $f(iy)=e^{y^2/4}$ violates the bound for any finite $s$, the error is positive. At $s=0$ the functions are constants, giving $A(0)=1/2$.
+
+The function $A$ is continuous at positive $s$ by dilation. Changing type by the ratio $b>0$ changes the error by at most $\|f(b\,\cdot)-f\|_\infty$, which tends to zero at $b=1$. At zero compactness of minimizers for $s\downarrow0$ gives the same conclusion. Finally $A(s)\to0$ as $s\to\infty$ by truncating the Gaussian integral
+
+\begin{equation}
+\fitmath{f(x)=\frac1{\sqrt\pi}\int_{\mathbb R}e^{-u^2}e^{iux}\,du}
+\end{equation}
+
+to $|u|\le s$.
+
+\pdfbookmark[1]{4.2. Strict decrease}{sec15}
+\subsection*{4.2. Strict decrease}
+
+\textbf{Lemma 4.1.} If $0\le s<t$, then $A(t)<A(s)$.
+
+\textbf{Proof.} Let $C_0(\mathbb R)$ be the real continuous functions vanishing at infinity. The distance from $f$ to the closure in this space of $\mathcal B_t\cap C_0(\mathbb R)$ equals $A(t)$. Indeed, dilate a minimizer to type $bt$ with $b<1$ close to one and then multiply by $\operatorname{sinc}^2(\epsilon x)$, where $\operatorname{sinc}u=\sin(u)/u$ with value one at zero and $2\epsilon\le(1-b)t$. This gives a function in the stated intersection. The additional error from the multiplication is at most $\|(1-\operatorname{sinc}^2(\epsilon\,\cdot))f\|_\infty$, which tends to zero, since the multiplier takes values in $[0,1]$.
+
+By Hahn--Banach and the representation of the dual of $C_0$, there is a real signed measure $\eta$ of variation one annihilating this subspace with $\int f\,d\eta=A(t)$. For $F\in\mathcal B_s$ and $|\tau|<t-s$,
+
+\begin{equation}
+\fitmath{\int e^{i\tau x}F(x)\,d\eta(x)=0.}
+\end{equation}
+
+Indeed multiply the real and imaginary parts by the same squared sinc with $2\epsilon<t-s-|\tau|$ and then pass to the limit by dominated convergence. In particular the Fourier transform of $\eta$ vanishes on $(-t,t)$, by using the constant function.
+
+Suppose equality holds and let $E=A(s)=A(t)>0$. For a minimizer $F$ at type $s$, equality in $\int(f-F)\,d\eta\le E$ gives $(f-F)\,d\eta=E\,d|\eta|$. Thus $|\eta|$ and $f\eta/E$ have the same Fourier transform for $|\tau|<t-s$.
+
+Every even moment of $|\eta|$ is finite and
+
+\begin{equation}
+\fitmath{E\int x^{2k}\,d|\eta|(x)=\int x^{2k} f(x)\,d\eta(x),\qquad k\ge1.}
+\end{equation}
+
+To justify this without an initial moment assumption, integrate $[2(1-\cos(hx))/h^2]^k$ against both measures for $k|h|<t-s$. The integrals agree by the Fourier identity. The integrand is nonnegative, bounded above by $x^{2k}$ and converges to it. The right integral converges by Gaussian decay. Fatou's lemma first gives finiteness on the left, then dominated convergence gives equality.
+
+Take $M$ so that $f(x)\le E/2$ when $|x|>M$. The moment identity implies $\int x^{2k}\,d|\eta|\le 2M^{2k}/E$. Letting $k$ grow forces support in $[-M,M]$. Now the Fourier transform of $\eta$ is entire and vanishes on an open interval. All polynomial moments vanish, so by polynomial density on the compact interval $\eta=0$. This contradicts its variation one.
+
+\pdfbookmark[1]{4.3. A finite period}{sec16}
+\subsection*{4.3. A finite period}
+
+For $M\ge1$ real, let $T_d(M)$ denote the best uniform error for $f$ on $[-\pi M,\pi M]$ by real trigonometric polynomials with frequencies $j/M$, $|j|\le d$. The minimizer can be taken even. A useful localization uses the weight $W(x)=\operatorname{sinc}^2(x/(2M))$.
+
+\textbf{Lemma 4.2.} For each integer $d\ge0$,
+
+\begin{equation}
+\fitmath{A((d+1)/M)-M^{-2}\le T_d(M)\le A(d/M)+M^{-2}.}
+\end{equation}
+
+\textbf{Proof.} The translates $W(x+2\pi kM)$ sum to one. For a direct verification, periodize $W$ and take Fourier coefficients. More generally for any $F\in\mathcal B_{d/M}$ the series
+
+\begin{equation}
+\fitmath{\sum_{k\in\mathbb Z} (WF)(x+2\pi kM)}
+\end{equation}
+
+converges uniformly on a period by quadratic decay. Its coefficient at $j/M$ is $(2\pi M)^{-1}\int_{\mathbb R}W(x)F(x)e^{-ijx/M}\,dx$. The Fourier integral vanishes at every real frequency of absolute value at least $(d+1)/M$. For strictly larger positive frequencies shift the line down by $iu$, where $u>0$. On the shifted line Section 4.1 bounds the product by $C_{F,M}e^{(d+1)u/M}/(x^2+u^2)$ for $u$ large. The vertical sides tend to zero at each fixed shift. Letting $u\to\infty$ proves vanishing. Reflection handles negative frequencies, and continuity handles the boundary. Thus the periodization is a trigonometric polynomial of degree at most $d$. With $F=1,d=0$ it is constant, and evaluation at zero gives one.
+
+On the central period, $0\le1-W(x)\le x^2/(12M^2)$, by the elementary sinc bound. Consequently $(1-W)f\le1/(3eM^2)$. All noncentral copies of $f$ are at most $e^{-\pi^2 M^2/4}$ there. Periodizing $Wf$ therefore changes the target by at most $M^{-2}$. Replacing $f$ by its type-$d/M$ minimizer before periodization changes the sum by at most $A(d/M)$, since the weights are nonnegative and sum to one.
+
+Conversely, multiply a periodic minimizer $P$ by $W$ to get type at most $(d+1)/M$. On the central period the error is at most $T_d(M)+1/(3eM^2)$. For $x=y+2\pi kM$ off the central period with $|y|\le\pi M$, use $W(x)\le1-W(y)$ and $|P(x)|\le f(y)+T_d(M)$. This gives error at most $T_d(M)+1/(3eM^2)+e^{-\pi^2 M^2/4}$ and proves the other direction.
+
+\pdfbookmark[1]{4.4. Returning to the monomial}{sec17}
+\subsection*{4.4. Returning to the monomial}
+
+\textbf{Proposition 4.3.} For any sequence $N\to\infty$ and $0\le d<N$,
+
+\begin{equation}
+\fitmath{E_d(N)=A(d/\sqrt N)+o(1).}
+\end{equation}
+
+\textbf{Proof.} Put $M=\sqrt N$ and $p=(1+\cos(x/M))/2$ on the central period. The polynomial approximation space becomes precisely the even trigonometric polynomials of degree at most $d$, by the cosine recurrence. The target becomes $\cos^{2N}(x/(2\sqrt N))$, within $O(N^{-1})$ of $f(x)$ uniformly. Indeed for $|u|\le1/2$, $-C u^4\le\log\cos u+u^2/2\le0$. The difference is therefore at most $C x^4 e^{-x^2/4}/N$ there. For $1/2\le|u|\le\pi/2$, both functions are exponentially small by $\cos u\le e^{-u^2/2}$. Apply Lemma 4.2 and the uniform continuity of $A$ on $[0,\infty)$, which follows from continuity and its limit at infinity.
+
+\pdfbookmark[0]{5. Relative approximation error beyond the transition}{sec18}
+\section*{5. Relative approximation error beyond the transition}
+
+Let $C_0=1$ and $C_j(p)=\cos(j\theta)$ where $p=(1+\cos\theta)/2$. Expanding the power of a cosine gives
+
+\begin{equation}
+\fitmath{p^N=b_0+2\sum_{j=1}^N b_j C_j(p),\qquad b_j=4^{-N}\binom{2N}{N+j}.}
+\end{equation}
+
+For $j>N$ set $b_j=0$. The cosine truncation through degree $d$ has error exactly $2\sum_{j>d} b_j$, as all coefficients are nonnegative and $C_j(1)=1$. The following calculation gives the gain from changing the last retained coefficient.
+
+\pdfbookmark[1]{5.1. A geometric tail}{sec19}
+\subsection*{5.1. A geometric tail}
+
+Suppose a continuous function has an absolutely convergent cosine expansion whose coefficients of $C_{K+l}$ are $2b_{K+l}$ for $l\ge0$, with $K=d+1$ and $b_K>0$. Take any $0\le r<1$. If $b_{K+l}=b_K r^l$ for every $l\ge0$, then its exact error at degree $d$ is $2b_K/(1-r^2)$. Indeed the residual
+
+\begin{equation}
+\fitmath{\frac{2b_K}{1-r^2}\operatorname{Re}\left[z^d\frac{z-r}{1-rz}\right],\qquad z=e^{i\theta},}
+\end{equation}
+
+has exactly those coefficients above $d$, and coefficient $-2b_K r/(1-r^2)$ at $d$. The quotient has modulus one. Its argument increases from zero to $\pi$ on the upper semicircle, with derivative $(1-r^2)/|1-rz|^2$. The displayed residual therefore has $d+2$ alternating extrema. Any strict improvement by a polynomial of degree at most $d$ would require it to change sign at least $d+1$ times, which is impossible.
+
+For a general tail the difference between the best error and $2b_K/(1-r^2)$ is at most
+
+\begin{equation}
+\fitmath{2\sum_{l\ge0}|b_{K+l}-b_K r^l|.}
+\end{equation}
+
+This follows by comparing with a function having the same coefficients through degree $d$ and the geometric tail, using the uniform norm. The very same additive estimate holds for the error of the truncation with $2b_K r/(1-r^2)$ added to its coefficient at $d$.
+
+\pdfbookmark[1]{5.2. A uniform equivalent}{sec20}
+\subsection*{5.2. A uniform equivalent}
+
+\textbf{Proposition 5.1.} As $d/\sqrt N\to\infty$ with $d<N$, put $K=d+1$ and $r=(N-K)/(N+K+1)$. Uniformly in this range,
+
+\begin{equation}
+\fitmath{E_d(N)=\frac{2b_K}{1-r^2}\left(1+O(N/d^2)\right),\qquad 2\sum_{j>d}b_j=\frac{2b_K}{1-r}\left(1+O(N/d^2)\right).}
+\end{equation}
+
+The first equivalent holds also for the modified truncation of Section 5.1.
+
+\textbf{Proof.} The ratio $b_{j+1}/b_j=(N-j)/(N+j+1)$ decreases to zero. Extend this ratio by zero beyond $N$. Its value at $K+i$ differs from $r$ by at most $2i/N$. Subtracting the two products one factor at a time gives, for $l\ge2$,
+
+\begin{equation}
+\fitmath{0\le r^l-b_{K+l}/b_K\le l(l-1)r^{l-1}/N.}
+\end{equation}
+
+The first two differences vanish. The sum of the right sides is at most $2/(N(1-r)^3)$. Since $1-r\asymp K/N$, comparison with the two geometric formulas gives relative error $O(N/d^2)$. The case $K=N$ is exact.
+
+For later use the negative logarithm of either error is asymptotic to $2H_N(d)$. When $K\le N/2$, Stirling's inequalities give
+
+\begin{equation}
+\fitmath{b_K\asymp N^{-1/2}e^{-2H_N(K)}.}
+\end{equation}
+
+The negative logarithm of the first error is therefore $2H_N(K)+\log(K/\sqrt N)+O(1)$, and the second differs by $O(1)$. Since $H_N(K)\asymp K^2/N\to\infty$, the extra term is negligible. For $K>N/2$ Stirling's inequalities give $\log b_K=-2H_N(K)+O(\log N)$, including $K=N$. Here $H_N(K)\asymp N$. In both cases $H_N(K)/H_N(d)\to1$ by continuity of $I(t)/t^2$ with the removable value $1/2$ at zero.
+
+\textbf{Corollary 5.2.} As $s\to\infty$,
+
+\begin{equation}
+\fitmath{A(s)=\frac{e^{-s^2}}{2\sqrt\pi\,s}\left(1+O(s^{-2})\right).}
+\end{equation}
+
+\textbf{Proof.} The explicit summation bound in Proposition 5.1 holds with an absolute constant as soon as $d/\sqrt N$ is sufficiently large. For a fixed large $s$ take $d=\lfloor s\sqrt N\rfloor$ and let $N\to\infty$. Then $\sqrt N b_K\to e^{-s^2}/\sqrt\pi$ and $\sqrt N(1-r^2)\to4s$. Proposition 4.3 gives the claim.
+
+\pdfbookmark[0]{6. Proof of Theorem 1.1}{sec21}
+\section*{6. Proof of Theorem 1.1}
+
+\pdfbookmark[1]{6.1. Limiting risk}{sec22}
+\subsection*{6.1. Limiting risk}
+
+Fix $0<\delta<1/2$. For the upper and lower bounds respectively choose
+
+\begin{equation}
+\fitmath{d_-=\lfloor(1-\delta)D\rfloor,\qquad d_+=\min(B,\lceil(1+\delta)D\rceil).}
+\end{equation}
+
+For the upper bound take $B'=(1-\delta/2)B$. Since $d_-/B'\le D/B$ and $I$ is convex with $I(0)=0$,
+
+\begin{equation}
+\fitmath{H_{B'}(d_-)\le (1-\delta)H_B(D)\le(1-\delta)L/2.}
+\end{equation}
+
+A best approximation at degree $d_-$ has norm at most $3/2$, by comparison with the constant $1/2$. Lemma 3.1 and the score estimator give
+
+\begin{equation}
+\fitmath{R\le E_{d_-}(N)+C_\delta e^{-\delta L/2}.}
+\end{equation}
+
+If $d_+<B$, then $H_B(D)=L/2$ and $2H_B(d_++1)\ge(1+\delta)L$ by convexity. In Proposition 2.2 take the mixture fraction $e^{-\delta L/2}$. When $d_+=B$ use exact matching. For both risks this yields
+
+\begin{equation}
+\fitmath{R\ge(1-o(1))E_{d_+}(N)-1/(2\sqrt m).}
+\end{equation}
+
+Along any subsequence where $D/\sqrt N\to s<\infty$, Proposition 4.3 and monotonicity give
+
+$ A((1+\delta)s)\le\liminf R\le\limsup R\le A((1-\delta)s). $
+
+Send $\delta$ to zero. If $D/\sqrt N\to\infty$ the upper bound tends to zero. This proves the first assertion.
+
+\pdfbookmark[1]{6.2. Lower bounds in the consistent regime}{sec23}
+\subsection*{6.2. Lower bounds in the consistent regime}
+
+Suppose $D/\sqrt N\to\infty$, and put $J=2H_N(D)$. Both $J$ and $L$ tend to infinity. Proposition 5.1 gives
+
+\begin{equation}
+\fitmath{-\log E_{d_\pm}(N)=(1+o(1))\,2H_N(d_\pm).}
+\end{equation}
+
+The ratios $H_N(d_\pm)/H_N(D)$ approach one uniformly as $\delta\downarrow0$ after the sample parameters diverge. This follows by writing $I(t)=t^2 h(t)$ with $h$ continuous and bounded away from zero on $[0,1]$. It also treats the saturation $d_+=B$.
+
+Combine Section 6.1 with the lower bound $c/\sqrt m$ of Section 2.4. For large sample parameters the two bounds imply $R\ge c'\max(m^{-1/2},E_{d_+}(N))$. Indeed if the second term is at least twice the first, the subtraction in Section 6.1 loses only a constant factor. Otherwise the sampling bound suffices. Letting $\delta\downarrow0$ gives
+
+\begin{equation}
+\fitmath{\limsup\frac{-\log R}{\min(L/2,J)}\le1.}
+\end{equation}
+
+\pdfbookmark[1]{6.3. The cost of the retained modes}{sec24}
+\subsection*{6.3. The cost of the retained modes}
+
+When $N/B\to\infty$, $J=O(D^2/N)=O(BL/N)=o(L)$ since $I(t)\ge t^2/2$. The upper bound in Section 6.1 then suffices for the reverse inequality, by taking any fixed $\delta$ first and sending it to zero afterwards.
+
+It remains to consider subsequences on which $N/B$ is bounded. Take the cosine truncation of Section 5 through $d_-$. Its bias has negative logarithm asymptotic to $2H_N(d_-)$. Applying Lemma 3.1 to each mode separately bounds the deviation by
+
+\begin{equation}
+\fitmath{C_\delta e^{-L/2}\sum_{j=0}^{d_-} b_j e^{H_{B'}(j)}.}
+\end{equation}
+
+Since $j\le(1-\delta)N$, Stirling's inequalities give $b_j\le C_\delta N^{-1/2}e^{-2H_N(j)}$. The function $g(x)=H_{B'}(x)-2H_N(x)$ takes its maximum on $[0,d_-]$ at one of the endpoints. Indeed
+
+\begin{equation}
+\fitmath{g'(x)=\operatorname{arctanh}(x/B')-2\operatorname{arctanh}(x/N)}
+\end{equation}
+
+has the sign of $N^2+x^2-2B'N$ for $x>0$, by applying the double-angle formula for the hyperbolic tangent. The derivative can change sign only from negative to positive.
+
+Using $(1+d_-)/\sqrt N=O(1+\sqrt L)$ and the preceding bound on $H_{B'}(d_-)$ gives deviation at most
+
+\begin{equation}
+\fitmath{C_\delta(1+\sqrt L)\max\left(e^{-L/2},e^{-2H_N(d_-)-\delta L/2}\right).}
+\end{equation}
+
+Here $J$ is comparable to $\min\{B,L\}$ with constants depending on the bound on $N/B$. If $L/B$ stays bounded, the logarithm of the prefactor is negligible compared with $\min(L/2,J)$. If $L/B\to\infty$, the deviation is exponentially small in $L$ and $J=o(L)$. In both cases this gives the desired reverse inequality after $\delta\downarrow0$. Taking subsequences covers arbitrary growth of the ratios and proves Theorem 1.1.
+
+\pdfbookmark[0]{7. Controlling a pair of Chebyshev modes}{sec25}
+\section*{7. Controlling a pair of Chebyshev modes}
+
+Lemma 3.1 allows a factor growing with $B$ at the precise exponent $H_B(j)$. Moving the degree far enough to absorb that factor can change the approximation error by an unbounded ratio. We instead change the polynomial by adding a small multiple of a higher mode.
+
+Write $v(x)=\operatorname{arctanh}x$ for $0\le x<1$ and $v_j=v(j/B)$. Thus $H_B'(j)=v_j$ where the derivative is in the real argument of $H_B$.
+
+\textbf{Lemma 7.1.} Let $j,q$ be positive integers, let $j'=j+2q<B$, and suppose
+
+\begin{equation}
+\fitmath{j\ge\sqrt B,\qquad j'\le2j,\qquad B-j'\ge\beta(B-j),\quad 0<\beta<1.}
+\end{equation}
+
+Then
+
+\begin{equation}
+\fitmath{\left\|C_j-e^{-2qv_{j'}}C_{j'}\right\|_B\le C_\beta(1+qj/B)^2 e^{H_B(j)}.}
+\end{equation}
+
+The factor in the modification is chosen using the higher index. Convexity gives $H_B(j')-2qv_{j'}\le H_B(j)$. Even spacing makes the two powers in the integral agree in sign on both real rays.
+
+\pdfbookmark[1]{7.1. The integral near its maximum}{sec26}
+\subsection*{7.1. The integral near its maximum}
+
+\textbf{Proof.} Use the circle of Section 3.1 for an interior coefficient at $l$, with the same $a,r,z,x$. By conjugation it suffices to consider $0\le\theta\le\pi$. Choose $0\le\arg\sqrt z\le\pi/2$ and set $w=(\sqrt z+i)/(\sqrt z-i)$, $\phi=\arg w$. Direct substitution gives
+
+\begin{equation}
+\fitmath{C_h\left(\frac z{1+z}\right)=\frac{w^h+w^{-h}}2,\qquad |w|=e^{v(x)},\qquad |\sin\phi|=\frac{a\cos(\theta/2)}{\sqrt{1-x^2}}.}
+\end{equation}
+
+At the possible singular point use the limiting integrand. The negative powers contribute $O(1)$ after integration because $|w|\ge1$ and
+
+\begin{equation}
+\fitmath{a\sqrt B\int_0^\pi(1-x^2)^{B/2}\,d\theta\le C.}
+\end{equation}
+
+For $h=j,j'$ put $\rho_h=h/B$, $u=\arcsin x$, $u_h=\arcsin\rho_h$ and
+
+\begin{equation}
+\fitmath{F_h(x)=(1-x^2)^{B/2}\exp(hv(x)-H_B(h)).}
+\end{equation}
+
+After division by $e^{H_B(j)}$, the positive-power part of the normalized integrand is bounded by
+
+\begin{equation}
+\fitmath{C(F_j+F_{j'})\min\left\{1,q\left(|v(x)-v_{j'}|+|\sin\phi|\right)\right\}.}
+\end{equation}
+
+Indeed factor $w^j$ from the difference and use $|1-e^y|\le(1+e^y)|y|$ for real $y$ and $|1-e^{2iq\phi}|\le2q|\sin\phi|$. The convexity estimate above bounds the contribution with exponent $j'$. It remains to integrate this expression and multiply by at most $C a\sqrt B$.
+
+For either $h$, $-\log F_h$ equals $B$ times the relative entropy of a Bernoulli variable of parameter $(1+\rho_h)/2$ with respect to one of parameter $(1+x)/2$. For probability vectors $P,Q$, Jensen's inequality applied to the square root of the likelihood ratio yields $\sum P_i\log(P_i/Q_i)\ge-2\log\sum\sqrt{P_i Q_i}$. Here the sum of square roots is $\cos((u-u_h)/2)$. Thus
+
+\begin{equation}
+\fitmath{F_h(x)\le\cos^{2B}((u-u_h)/2)\le e^{-B(u-u_h)^2/4}.}
+\end{equation}
+
+\pdfbookmark[1]{7.2. The endpoint estimate}{sec27}
+\subsection*{7.2. The endpoint estimate}
+
+If $a\ge2j'/B$, use the factor one in the minimum. On $x\le3a/4$ we have $du/d\theta\ge c a$, so the integral is $O(1/(a\sqrt B))$. Else $u-u_h\ge a/4$ and the same estimate follows by exponential decay.
+
+Now suppose $a\le2j'/B$. Since $|\sin\phi|=2\,du/d\theta$, integrating the term $q|\sin\phi|$ against $F_h$ gives $O(qa)$ after the prefactor. To bound the other term put $\kappa_h=\sqrt{1-\rho_h^2}$. We claim
+
+\begin{equation}
+\fitmath{\int_0^\pi F_h(x)^{1/2}\,d\theta\le C\kappa_h,\qquad \sup_{0\le x<1}F_h(x)^{1/2}|v(x)-v_h|\le\frac{C}{\sqrt B\,\kappa_h}.}
+\end{equation}
+
+For the first bound the set where $\cos(\theta/2)\le2\kappa_h$ has length $O(\kappa_h)$. Else $\cos u\ge\cos(\theta/2)$ implies $|u-u_h|\ge|\cos u-\kappa_h|\ge\cos(\theta/2)/2$. Integration of the Gaussian gives $O(1/\sqrt B)=O(\kappa_h)$ since $h\le B-1$.
+
+For the second bound regard $-\log F_h$ as a function of $v=v(x)$. It has value and derivative zero at $v_h$ and second derivative $B/\cosh^2 v$. Within one unit of $v_h$ this is at least $e^{-2}B\kappa_h^2$. Convexity gives the global lower bound
+
+\begin{equation}
+\fitmath{-\log F_h\ge cB\kappa_h^2\min\{|v-v_h|^2,|v-v_h|\}.}
+\end{equation}
+
+The asserted supremum follows since $B\kappa_h^2\ge1$.
+
+Finally, $|v_{j'}-v_h|\le2q/(B\kappa_{j'}^2)$ and $\kappa_h/\kappa_{j'}\le1/\sqrt\beta$. Splitting $|v(x)-v_{j'}|$ at $v_h$ and applying the two bounds shows that the remaining contribution, including its prefactor, is at most
+
+\begin{equation}
+\fitmath{C_\beta qa\left(1+\frac{q}{\sqrt B\,\kappa_{j'}}\right)\le C_\beta(1+qj/B)^2.}
+\end{equation}
+
+For the last step $a\le4j/B$ and $(j/B)\sqrt B\,\kappa_{j'}$ is bounded below. If $j'\le B/2$ use $j\ge\sqrt B$ and $\kappa_{j'}\ge\sqrt3/2$. Otherwise $j\ge B/4$ and $\sqrt B\,\kappa_{j'}\ge1$. The two endpoint coefficients are bounded by two by evaluation. This proves Lemma 7.1.
+
+\pdfbookmark[0]{8. Estimation close to the effective degree}{sec28}
+\section*{8. Estimation close to the effective degree}
+
+For the rest of the proof suppose $D/\sqrt N\to\infty$. If that ratio stays bounded, both $E_{d_*}(N)$ and $R$ equal $A(D/\sqrt N)+o(1)$ by Proposition 4.3 and Theorem 1.1, and the main term is bounded away from zero. Subsequence arguments will combine the two cases.
+
+Put $\rho=D/B$, $W=D^2/B$ and $E_*=E_{d_*}(N)$. Then $W\to\infty$. First suppose $N\ge(1+\eta)B$ for some fixed $\eta>0$, and let $M$ be a fixed large positive integer. Set
+
+\begin{equation}
+\fitmath{h=8(M+1),\qquad d=\lfloor D-h/\rho\rfloor,\qquad d_+=\min(B,\lceil D+h/\rho\rceil).}
+\end{equation}
+
+Both $d/D$ and $d_+/D$ tend to one since $1/(\rho D)=1/W$. For either $k=d,d_+$, Proposition 5.1 gives
+
+\begin{equation}
+\fitmath{E_k(N)\asymp_{\eta,M} E_*,\qquad E_k(N)/E_*\to1\quad\text{if }N/B\to\infty.}
+\end{equation}
+
+Indeed the factors $(1-r^2)^{-1}$ have ratio tending to one since the indices are asymptotically equal and do not exceed $N/(1+\eta)$. The logarithm of the ratio of the binomial coefficients is $O_{\eta,M}(B/N)$. To see this, each backward step from $l+1$ to $l$ has ratio $(N+l+1)/(N-l)$, with logarithm $O_\eta(D/N)$ over these indices, and there are $O_M(1/\rho)$ steps.
+
+We will also use the lower estimate
+
+\begin{equation}
+\fitmath{E_*\ge c_\eta e^{-2H_N(D)}/(1+\sqrt W).}
+\end{equation}
+
+This follows by Stirling and Proposition 5.1, since $2H_N(d_*+1)-2H_N(D)=O_\eta(1)$ and $D/\sqrt N\le\sqrt W$.
+
+\pdfbookmark[1]{8.1. The lower bound}{sec29}
+\subsection*{8.1. The lower bound}
+
+When $d_+<B$ one has $H_B(D)=L/2$. Convexity and $H_B'(D)\ge\rho$ give $2H_B(d_++1)\ge L+2h$. Proposition 2.2 with fraction $e^{-h}$ gives
+
+\begin{equation}
+\fitmath{R\ge(1-Ce^{-h/2})E_{d_+}(N)-1/(2\sqrt m).}
+\end{equation}
+
+The subtraction can be omitted for the population risk, and for either risk when $d_+=B$ by exact matching. For fixed sufficiently large $M$, combining with Section 2.4 proves $R\ge c_{\eta}(m^{-1/2}+E_*)$. For the relative equivalent we keep $M$ arbitrary and take it large only at the end.
+
+\pdfbookmark[1]{8.2. The modes nearest the cutoff}{sec30}
+\subsection*{8.2. The modes nearest the cutoff}
+
+We give a score construction under the slope condition
+
+\begin{equation}
+\fitmath{2v(D/N)\le c_0 v((1-\tau)\rho),\qquad 0<c_0<1,\quad 0<\tau<1/4.}
+\end{equation}
+
+The constants $c_0,\tau$ are fixed. This condition compares the rate of growth of the binomial coefficients on moving down in degree with the rate of decrease of the score bound. It will always hold on $N\ge(2+\epsilon)B$ for suitable constants. A separate check in Section 9 treats $N\le(2-\epsilon)B$.
+
+Start from the cosine truncation through $d$ with the added coefficient $2b_{d+1}r/(1-r^2)$ at $d$, where now $r=(N-d-1)/(N+d+2)$. Its bias is bounded by $(1+o(1))E_d(N)$ by Proposition 5.1. The added coefficient is $O(E_d(N))$.
+
+Choose $0<\beta<1/8$ with $1-2\beta>c_0$. For each integer $(1-\tau)D\le j\le d$, let $\Delta=d-j$ and choose
+
+\begin{equation}
+\fitmath{q=\left\lceil M/\rho+(1-2\beta)\Delta/2\right\rceil,\qquad j'=j+2q.}
+\end{equation}
+
+If the starting coefficient at $j$ is $\gamma_j$, replace $\gamma_j C_j$ by $\gamma_j(C_j-e^{-2qv_{j'}}C_{j'})$. At $j=d$ include the added coefficient in $\gamma_d$. Use all starting coefficients simultaneously, so a newly added term is never modified again.
+
+The choice of $q$ yields
+
+\begin{equation}
+\fitmath{D-j'\ge(D-d)/2+2\beta\Delta,\qquad B-j'\ge\beta(B-j).}
+\end{equation}
+
+Indeed $j'\le d-2\beta\Delta+2M/\rho+2$ and $(D-d)/2\ge4(M+1)/\rho$. Thus $j'<B$, $j'\le2j$ and $j\ge\sqrt B$ eventually. All modified scores are observable and Lemma 7.1 applies.
+
+The binomial ratios give, with constants now allowed to depend on $\eta,\tau,c_0$,
+
+\begin{equation}
+\fitmath{b_j\le C b_{d+1}\exp(c_0 v_j\Delta).}
+\end{equation}
+
+In fact the backward ratio from $l+1$ to $l$ for $l\le d$ has logarithm at most $2v(D/N)$ since $d+1\le D$. One such ratio is bounded by a constant using $N\ge(1+\eta)B$ and the others obey the slope condition.
+
+\pdfbookmark[1]{8.3. Bias and deviation of the modified terms}{sec31}
+\subsection*{8.3. Bias and deviation of the modified terms}
+
+The extra bias from each term with original coefficient $2b_j$ is at most
+
+\begin{equation}
+\fitmath{2e^{-2qv_{j'}} b_j\le C b_{d+1}\exp(-c(M+\rho\Delta)).}
+\end{equation}
+
+Indeed $v_{j'}\ge v_j\ge(1-\tau)\rho$ and $1-2\beta>c_0$. Summing gives $O(e^{-cM}b_{d+1}/\rho)$. Since $1-r=O(D/N)=O(\rho)$, Proposition 5.1 bounds this by $C e^{-cM}E_d(N)$. The added coefficient at $d$ obeys the same bias bound directly.
+
+For the deviation use $L/2\ge H_B(D)$ and
+
+\begin{equation}
+\fitmath{H_B(D)-H_B(j)\ge v_j(D-j).}
+\end{equation}
+
+By Lemma 7.1 each term from $2b_j$, after dividing the coefficient norm by $\sqrt m$, contributes at most
+
+\begin{equation}
+\fitmath{C b_{d+1}(1+M+\rho\Delta)^2\exp(-c(M+\rho\Delta)).}
+\end{equation}
+
+Here $qj/B\le C(1+M+\rho\Delta)$ and the growth factor $\exp(c_0v_j\Delta)$ is absorbed by the strict slope gap. The added coefficient at $d$ contributes at most $C E_d(N)(1+M)^2e^{-c M}$. Absorbing the polynomial factor by reducing $c$ and summing the geometric series again bounds the total by $C e^{-cM}E_d(N)$.
+
+Let $V_{\rm low}$ be the sum of $2b_j\|C_j\|_B/\sqrt m$ over $0\le j<(1-\tau)D$, which counts the constant term twice for convenience. We have proved
+
+\begin{equation}
+\fitmath{R\le(1+C e^{-cM}+o(1))E_d(N)+V_{\rm low}.}
+\end{equation}
+
+The constants outside the $o(1)$ are independent of $M$.
+
+\pdfbookmark[1]{8.4. Diverging and large extrapolation ratios}{sec32}
+\subsection*{8.4. Diverging and large extrapolation ratios}
+
+Suppose $N\ge(2+\epsilon)B$ with $\epsilon>0$ fixed. For small enough $\tau>0$ the slope condition holds with $c_0=2/((2+\epsilon)(1-\tau))<1$, by convexity of $v$ and $v(0)=0$. Take $g(x)=H_B(x)-2H_N(x)$. The same convexity gives
+
+\begin{equation}
+\fitmath{g'(x)\ge(1-2B/N)x/B,\qquad g(j)\le g(D)-c_\epsilon W\quad (j<(1-\tau)D).}
+\end{equation}
+
+The gap follows by integration, with $\tau$ now chosen as a function of $\epsilon$. In the last inequality one may replace $H_B(j)$ on the left by $H_{B'}(j)$, for $B'=(1-\alpha)B$ with $\alpha=\alpha(\epsilon)>0$ sufficiently small, retaining half the gap. Indeed the derivative of $H_b(j)$ in the parameter $b$ is $\frac12\log(1-(j/b)^2)$. On $B'\le b\le B$, with $\alpha<\tau/2$, its magnitude is $O_\tau(\rho^2)$.
+
+Lemma 3.1 and Stirling's estimate $b_j\le C N^{-1/2}e^{-2H_N(j)}$ now give
+
+\begin{equation}
+\fitmath{V_{\rm low}\le C_\epsilon(1+\sqrt W)\exp(-2H_N(D)-c'_\epsilon W)=o(E_*).}
+\end{equation}
+
+Here $(1+D)/\sqrt N\le1+\sqrt W$. Also $m^{-1/2}=o(E_*)$ since the power series of $I$ has nonnegative coefficients starting with $t^2/2$ and hence
+
+\begin{equation}
+\fitmath{2H_N(D)\le(2B/N)H_B(D)\le(2B/N)L/2,\qquad W\le L.}
+\end{equation}
+
+For a fixed large $M$, Sections 8.1 and 8.3 therefore give $R\asymp_\epsilon E_*$. When $N/B\to\infty$ both shifted-degree errors divided by $E_*$ tend to one. Sending $M\to\infty$ after the sample parameters proves $R\sim E_*$. Proposition 5.1 gives the explicit binomial equivalent of Theorem 1.2.
+
+\pdfbookmark[0]{9. Shorter extrapolations}{sec33}
+\section*{9. Shorter extrapolations}
+
+This section finishes the two-sided comparison of Theorem 1.2 for $1<N/B\le2-\epsilon$. We may take $0<\epsilon<1$ fixed. As in Section 8 we need only consider $D/\sqrt N\to\infty$.
+
+\pdfbookmark[1]{9.1. When the sampling error dominates}{sec34}
+\subsection*{9.1. When the sampling error dominates}
+
+Write $\lambda=N/B$ and introduce
+
+\begin{equation}
+\fitmath{G_\lambda(x)=I(x)-2\lambda I(x/\lambda),\qquad 0\le x\le1.}
+\end{equation}
+
+For $j=Bx$ the difference $H_B(j)-2H_N(j)$ equals $B G_\lambda(x)$. For $1\le\lambda\le2-\epsilon$ its derivative in the scaled variable, $G_\lambda'(x)=v(x)-2v(x/\lambda)$, has the sign of $x^2+\lambda^2-2\lambda$ on $0<x<1$. Thus $G_\lambda$ decreases and then increases, allowing a minimum at one. In particular its maximum on every closed interval is attained at an endpoint.
+
+Choose small constants $\kappa,\alpha,c>0$, depending only on $\epsilon$, with $2\kappa<1-\alpha$ and
+
+\begin{equation}
+\fitmath{(1-\alpha) I(x/(1-\alpha))-2\lambda I(x/\lambda)\le-c x^2\qquad(0\le x\le2\kappa).}
+\end{equation}
+
+This is possible by the Taylor series at zero, first choosing $\alpha$ with $1/(2(1-\alpha))<1/(2-\epsilon)$. The same inequality holds at $\alpha=0$ by monotonicity of $H_b(j)$ in $b$. For $j\le\kappa B$, Lemma 3.1 and Stirling therefore yield
+
+\begin{equation}
+\fitmath{\sum_{j\le\kappa B}2b_j\|C_j\|_B\le\frac{C_\epsilon}{\sqrt B}\sum_{j\ge0}e^{-cj^2/B}\le C'_\epsilon.}
+\end{equation}
+
+For all $j\le B$ we may instead use the cruder bound $2b_j\|C_j\|_B\le C\sqrt B\,e^{B G_\lambda(j/B)}$. This follows from Lemma 3.1 and $b_j\le e^{-2H_N(j)}$. For the latter inequality, $b_j$ is the probability that a sum of $2N$ fair signs equals $2j$. Exponential Markov and the variational formula of Section 2.2 bound the upper tail by $e^{-2H_N(j)}$.
+
+Fix $0<b<c\kappa^2$. Suppose either $\rho\le\kappa$ or $G_\lambda(\rho)\le-b$. The sum of $2b_j\|C_j\|_B$ through $d_*$ is bounded by $C_\epsilon$. Indeed any remaining scaled indices in $[\kappa,\rho]$ have $G_\lambda\le-b$ by the endpoint property. The unmodified truncation and Proposition 5.1 give
+
+\begin{equation}
+\fitmath{R\le C_\epsilon(m^{-1/2}+E_*).}
+\end{equation}
+
+If $D<B$, $G_\lambda(\rho)\le0$ implies $2H_N(D)\ge H_B(D)=L/2$. The binomial upper tail starting at $d_*+1>D$ gives $E_*\le2e^{-2H_N(D)}\le2m^{-1/2}$. Thus the sampling lower bound suffices. If $D=B$, use exact matching at degree $B$ and the sampling lower bound as in Section 6.2. This completes the comparison in this case.
+
+\pdfbookmark[1]{9.2. When the high degrees matter}{sec35}
+\subsection*{9.2. When the high degrees matter}
+
+It remains to consider the compact region
+
+\begin{equation}
+\fitmath{1\le\lambda\le2-\epsilon,\qquad \kappa\le\rho\le1,\qquad G_\lambda(\rho)\ge-b.}
+\end{equation}
+
+If the region is empty there is nothing to prove. Every point in it has $\rho>2\kappa$ by Section 9.1. It also has $\lambda\ge1+\eta$ for some uniform $\eta>0$, since $G_1(x)=-I(x)$ is strictly decreasing and $G_1(\kappa)\le-c\kappa^2<-b$. Every point with $\rho<1$ lies on the strictly increasing part of $G_\lambda$ since $G_\lambda(\rho)>G_\lambda(\kappa)$. In particular $2v(\rho/\lambda)/v(\rho)<1$. This quotient extends continuously by zero at $\rho=1$ because $\lambda\ge1+\eta$.
+
+Consequently for sufficiently small fixed $\tau>0$ the slope condition in Section 8.2 holds uniformly with some $c_0<1$. Indeed apply compactness to $2v(\rho/\lambda)/v((1-\tau)\rho)$, extending continuously at $\rho=1,\tau=0$. Integration of the resulting strict derivative bound on $[(1-\tau)\rho,\rho]$ gives a uniform $c_1>0$ with
+
+\begin{equation}
+\fitmath{G_\lambda((1-\tau)\rho)\le G_\lambda(\rho)-c_1.}
+\end{equation}
+
+By the endpoint property, for $x\in[\kappa,(1-\tau)\rho]$ one now has $G_\lambda(x)\le\max\{-c\kappa^2,G_\lambda(\rho)-c_1\}$. The two coefficient bounds of Section 9.1 give
+
+\begin{equation}
+\fitmath{V_{\rm low}\le C_\epsilon m^{-1/2}+C_\epsilon B^{3/2}\exp(-2H_N(D)-c_1B).}
+\end{equation}
+
+Here the term from the first endpoint is absorbed in the sampling bound and $L/2\ge H_B(D)$ was used for the second. The second term is $o(E_*)$ by the lower estimate in Section 8. The bounds in Sections 8.1 and 8.3 for fixed large $M$ now give both inequalities of Theorem 1.2.
+
+This argument explains the exclusion of a neighborhood of two in the comparison up to constants. As $\lambda\to2$, the quadratic coefficient of $G_\lambda$ vanishes and the fixed slope margin can disappear. The logarithmic assertion requires neither of these margins.
+
+\pdfbookmark[0]{10. Evaluating the Gaussian constant}{sec36}
+\section*{10. Evaluating the Gaussian constant}
+
+\pdfbookmark[1]{10.1. Finite cosine programs}{sec37}
+\subsection*{10.1. Finite cosine programs}
+
+The uniform error $A(s)$ specifies a real approximation problem on the whole line. Here are two finite programs enclosing its value. For $d\ge1$ integer and $M\ge1$, Lemma 4.2 gives
+
+\begin{equation}
+\fitmath{T_d(M)-M^{-2}\le A(d/M)\le T_{d-1}(M)+M^{-2}.}
+\end{equation}
+
+For fixed $s>0$ choose $M=d/s$ with $d\to\infty$. The two endpoints converge to $A(s)$ by the same lemma and continuity.
+
+For either $k=d$ or $k=d-1$, use the grid $x_j=\pi M j/J$ for $j=0,\ldots,J$ on the positive half-period. Let $t$ be the least maximum residual at these sites among cosine polynomials $P(x)=\sum_{i=0}^k c_i\cos(ix/M)$. This is a linear program with matrix entries $\cos(\pi i j/J)$, the cosine grid of a type-I discrete cosine transform. We have $t\le1/2$ by the trial constant. If $J>e\pi k/2$, a minimizer has
+
+\begin{equation}
+\fitmath{\|P\|_\infty\le U=\frac{3/2}{1-e\pi k/(2J)}.}
+\end{equation}
+
+Indeed its grid norm is at most $1+t$. By Section 4.1 and Cauchy's estimate on circles of radius $M/k$, $\|P'\|_\infty\le(ek/M)\|P\|_\infty$. Each point of the half-period is within $\pi M/(2J)$ of a grid point. Similarly the radius $2M/k$ gives $\|P''\|_\infty\le(e^2 k^2/(2M^2))\|P\|_\infty$. For $k=0$ the derivatives vanish. Since $\|f''\|_\infty=1/2$, Taylor expansion at an interior maximum of the absolute residual gives
+
+\begin{equation}
+\fitmath{t\le T_k(M)\le t+\frac12\left(\frac{\pi M}{2J}\right)^2\left(\frac12+\frac{e^2k^2 U}{2M^2}\right).}
+\end{equation}
+
+An endpoint maximum is already sampled. Thus one can first enlarge $d$ to control the period error, then enlarge $J$ to control discretization. Rigorous numerical enclosures additionally require bounds on the two finite optimization values.
+
+\pdfbookmark[1]{10.2. A one-sided Hankel bound}{sec38}
+\subsection*{10.2. A one-sided Hankel bound}
+
+Hankel matrices of Chebyshev coefficients occur in the Carathéodory--Fejér method for near-best real approximation \cite{r9}. For the Gaussian limit, a direct one-sided construction gives a lower bound. It is useful to know how far an identity based on this construction can go.
+
+Write $\mu(u)=e^{-u^2}/\sqrt\pi$ and let $\mathcal H_s$ be the integral operator on $L^2(0,\infty)$ with kernel $\mu(s+u+v)$. Then $\|\mathcal H_s\|\le A(s)$. Indeed take smooth compactly supported functions $g,h$ on $(0,\infty)$ and pair a residual with
+
+\begin{equation}
+\fitmath{\frac{e^{isx}}{2\pi}\left(\int_0^\infty g(u)e^{iux}\,du\right)\left(\int_0^\infty h(v)e^{ivx}\,dv\right).}
+\end{equation}
+
+By Cauchy--Schwarz and Plancherel its integral norm is at most $\|g\|_2\|h\|_2$. Its pairing with any type-$s$ approximant vanishes by shifting the contour upwards. In detail, integration by parts in $u,v$ bounds each factor on $x+iy$, $y\ge0$, by $C e^{-c y}/(1+|x+iy|^2)$ for some $c>0$, because the supports have positive distance to zero. The factor $e^{-s y}$ offsets the growth in Section 4.1. The pairing with $f$ gives exactly the bilinear form of the kernel, so density yields the inequality.
+
+At $s=0$ the Hilbert--Schmidt bound gives
+
+\begin{equation}
+\fitmath{\|\mathcal H_0\|\le\left(\int_0^\infty u\mu(u)^2\,du\right)^{1/2}=\frac1{2\sqrt\pi}<A(0).}
+\end{equation}
+
+In the other direction the unit vector $\sqrt2 e^{-u}$ gives the Rayleigh quotient
+
+\begin{equation}
+\fitmath{2\int_0^\infty u e^{-u}\mu(u)\,du=\frac1{\sqrt\pi}-\frac12e^{1/4}\operatorname{erfc}(1/2)>\frac14.}
+\end{equation}
+
+The identity follows by completing the square, with $\operatorname{erfc}(x)=(2/\sqrt\pi)\int_x^\infty e^{-y^2}dy$. For the strict comparison use $\sqrt\pi<1.773$, $e^{1/4}<1.285$ and $1-\operatorname{erfc}(1/2)\ge2(1/2-1/24)/\sqrt\pi$ by $e^{-y^2}\ge1-y^2$. By continuity in Hilbert--Schmidt norm and Section 4.1,
+
+\begin{equation}
+\fitmath{\|\mathcal H_s\|<A(s)<2\|\mathcal H_s\|}
+\end{equation}
+
+for all sufficiently small positive $s$. This excludes either normalization of this specific one-sided kernel as an exact formula. The Gaussian extremal problem for integral absolute error in \cite{r10} uses a different norm from the uniform error here.
+
+\pdfbookmark[0]{11. A consequence for decreasing exponentials}{sec39}
+\section*{11. A consequence for decreasing exponentials}
+
+The same approximation arguments give a leading constant for a related degree problem. Write $\mathcal E_d(T)$ for the least uniform error for $e^{-x}$ on $[0,T]$ at degree $d$, and $d(T,\eta)$ for the least degree giving error at most $\eta$. Aggarwal and Alman [11, Theorem 1.2 and Remark 1.5] singled out the range $T/\log(1/\eta)\to\infty$ in their discussion of undetermined constants.
+
+\textbf{Proposition 11.1.} As $T\to\infty$, for fixed $0<\eta<1/2$,
+
+\begin{equation}
+\fitmath{d(T,\eta)/\sqrt T\to A^{-1}(\eta).}
+\end{equation}
+
+If $\eta\to0$ and $\log(1/\eta)=o(T)$, then
+
+\begin{equation}
+\fitmath{d(T,\eta)\sim\sqrt{T\log(1/\eta)}.}
+\end{equation}
+
+Both conclusions remain true if the error must be strictly smaller than $\eta$.
+
+\textbf{Proof.} Substitute $x=T(1-\cos\theta)/2$ and write $u=\sqrt T\,\theta$. For $|\theta|\le\pi$ the target $e^{-T\sin^2(\theta/2)}$ differs from $e^{-u^2/4}$ by $O(T^{-1})$ uniformly. Indeed the two exponents in absolute value differ by at most $C u^4/T$, and both are at least $c u^2$. Lemma 4.2 as in Section 4.4 gives $\mathcal E_d(T)=A(d/\sqrt T)+o(1)$. Continuity and strict decrease give the fixed-error assertion by comparison with degrees slightly below and above $A^{-1}(\eta)\sqrt T$.
+
+For the second part, the Fourier coefficients of $\exp(T(\cos\theta-1)/2)$ are the probabilities $b_j$ of a difference of two independent Poisson variables with mean $T/4$ each. Here $b_j$ denotes these new coefficients only within the proof. They are positive and symmetric, and $R_j=b_{j+1}/b_j$ decreases weakly with $j$. To see the latter property, for any positive log-concave sequence on an interval, extended by zero, the matrix with entries $b_{i-j}$ has nonnegative ordered minors of size two by comparison of consecutive ratios. This holds for the Poisson sequence and its reflection. Matrix multiplication represents convolution, and the two-row minor expansion preserves nonnegativity. Truncate the common index first and pass to the limit to justify the infinite product. The adjacent minors give log concavity of the convolution.
+
+Differentiating the absolutely convergent Fourier series yields $b_{j-1}-b_{j+1}=4j b_j/T$. Thus $1/R_{j-1}-R_j=4j/T$. Applying the ordering at $j$ and $j+1$ bounds $1/R_j-R_j$ between $4j/T$ and $4(j+1)/T$. Equivalently,
+
+\begin{equation}
+\fitmath{e^{-h(j+1)}\le R_j\le e^{-h(j)},\qquad h(u)=\operatorname{arsinh}(2u/T),\qquad j\ge0.}
+\end{equation}
+
+Put $K=d+1$, $r=e^{-h(K)}$. Since $h'(u)\le C/(T+K)$ on $u\ge K$, multiplying the estimates and using $1-e^{-x}\le x$ for positive $x$ gives
+
+\begin{equation}
+\fitmath{0\le r^l-b_{K+l}/b_K\le C r^l l(l+1)/(T+K).}
+\end{equation}
+
+By Section 5.1, summing the differences and using $1-r\asymp K/(T+K)$ gives, uniformly for $T\ge1$ and $d/\sqrt T\to\infty$,
+
+\begin{equation}
+\fitmath{\mathcal E_d(T)=\frac{2b_K}{1-r^2}\left(1+O(T/d^2+1/d)\right).}
+\end{equation}
+
+If additionally $d=o(T)$, the ratio estimates and expansion of $h$ at zero give
+
+\begin{equation}
+\fitmath{\log(b_K/b_0)=-K^2/T+O(K/T+K^4/T^3).}
+\end{equation}
+
+Also $b_0\sim1/\sqrt{\pi T}$ by integrating the Fourier series over a period and using the Gaussian comparison after scaling. As $1-r^2\sim4K/T$, we obtain $-\log\mathcal E_d(T)\sim d^2/T$. Taking the nearest integers to $(1\pm\delta)\sqrt{T\log(1/\eta)}$ for any fixed small $\delta>0$ and then sending $\delta$ to zero proves the remaining assertion.
+
+\pdfbookmark[0]{Appendix A. A quantitative relation to the half-line Hankel operator}{sec40}
+\section*{Appendix A. A quantitative relation to the half-line Hankel operator}
+
+For the half-line operator and angular-frequency convention of Section 10.2, with Gaussian target $e^{-x^2/4}$, one has, for every $s>1/2$,
+
+\begin{equation}
+\fitmath{\left|A(s)-2\|\mathcal H_s\|\right| \le \frac{12e s}{\sqrt\pi}e^{-5s^2}.}
+\end{equation}
+
+Thus twice the operator norm determines \textbf{every algebraic term} after factoring out the leading Gaussian decay. In particular,
+
+\begin{equation}
+\fitmath{A(s)=\frac{e^{-s^2}}{2\sqrt\pi\,s} \left(1-\frac{3}{8s^2}+\frac{25}{64s^4} +O(s^{-6})\right).}
+\end{equation}
+
+This is consistent with the strict difference at small type proved in Section 10.2. We give a direct version of the Carathéodory--Fejér construction of \href{https://people.math.ethz.ch/~mhg/pub/mhg-published/13-GutTre82-SINUM19.pdf\#page=3}{Gutknecht and Trefethen, §1} \cite{r9}, with a finite estimate controlling the unwanted reflected frequencies of a constant-modulus function.
+
+\pdfbookmark[1]{A.1. A one-sided completion}{sec41}
+\subsection*{A.1. A one-sided completion}
+
+Write $K=d+1$. Consider a real even continuous function whose cosine expansion above degree $d$ is $\sum_{j\ge0}2b_{K+j}\cos((K+j)\theta)$. Assume $b_K>0$ and
+
+\begin{equation}
+\fitmath{0\le b_{K+j+1}\le r b_{K+j}\qquad(j\ge0),\qquad 0<r<1.}
+\end{equation}
+
+Let $E$ be its uniform distance to the real cosine polynomials of degree at most $d$ and let $B_{\rm H}=(b_{K+i+j})_{i,j\ge0}$ act on the square summable sequences. For any $1\le R<1/r$,
+
+\begin{equation}
+\fitmath{|E-2\|B_{\rm H}\||\le 2b_K(1+2r)\frac{R^{1-2K}}{1-rR}.}
+\end{equation}
+
+To prove this, put $a_j=b_{K+j}/b_K$. The matrix $(a_{i+j})$ is compact and symmetric with nonnegative entries. Its norm $\lambda$ is an eigenvalue with a nonnegative eigenvector, by replacing an extremizer in the absolute Rayleigh quotient by its absolute values. The first coordinate is positive, since coordinatewise the eigenvalue equations give $u_{i+1}\le r u_i$. Normalize $u_0=1$ and set $U(z)=\sum_{i\ge0}u_i z^i$.
+
+Define $L(z)=(1-rz)U(z)=1-\sum_{i\ge1}l_i z^i$. Then $l_i\ge0$ and
+
+\begin{equation}
+\fitmath{\sum_{i\ge1}l_iR^i=1-(1-rR)U(R)<1.}
+\end{equation}
+
+The geometric series gives the reciprocal $1/L(z)=\sum h_i z^i$ with $h_i\ge0$. Its weighted sum obeys
+
+\begin{equation}
+\fitmath{\sum h_i R^i=\frac1{(1-rR)U(R)}\le\frac1{(1-rR)\lambda},}
+\end{equation}
+
+since $\lambda=\sum a_i u_i\le U(R)$. In particular $L$ has positive real part on the closed unit disk.
+
+On the unit circle put $P(z)=\lambda z^K U(z)/U(1/z)$. The function has real Laurent coefficients and modulus $\lambda$. Its coefficient at $K+i$ is $a_i$ for each $i\ge0$. Indeed the nonnegative powers of $(\sum a_i z^i)U(1/z)$ sum to $\lambda U(z)$ by the eigenvalue equations. Subtract these powers and divide by $U(1/z)$, whose reciprocal has only nonpositive powers. All series used here converge absolutely.
+
+On the upper semicircle the phase of $P$ runs continuously from zero to $K\pi$. In fact $U=L/(1-rz)$ has a continuous argument vanishing at both endpoints, since both factors have positive real part there and on the intervening arc. Thus $\operatorname{Re}P$ has $K+1=d+2$ successive alternating values $\pm\lambda$. Its distance to degree $d$ is exactly $\lambda$ by the sign-change argument in the variable $\cos\theta$.
+
+The cosine coefficients of $\operatorname{Re}P$ at $k\ge K$ have the additional terms $[z^{-k}]P(z)$. To bound them, write
+
+\begin{equation}
+\fitmath{P(z)=\lambda z^K\big((1-r/z)U(z)\big)\,\frac1{L(1/z)}.}
+\end{equation}
+
+The term in parentheses starts at exponent $-1$. Its coefficient there is $-r$ and its other coefficients $u_j-r u_{j+1}$ are nonnegative. Its absolute coefficient sum is $2r+(1-r)U(1)\le 1+2r$.
+
+Only $h_i$ with $i\ge2K-1$ can therefore contribute to the reflected terms. Their total absolute contribution is at most
+
+\begin{equation}
+\fitmath{\lambda(1+2r)\sum_{i\ge 2K-1}h_i \le (1+2r)\frac{R^{1-2K}}{1-rR}.}
+\end{equation}
+
+Subtracting a polynomial of degree $d$ removes every lower frequency of the difference between the target and $2b_K\operatorname{Re}P$. The remaining uniform norm is bounded by $2b_K$ times this last estimate. This proves (101).
+
+For $2K(1-r)>1$ take $R=(1-1/(2K))/r$. Then
+
+\begin{equation}
+\fitmath{|E-2\|B_{\rm H}\||\le 12 e K b_K r^{2K-1}.}
+\end{equation}
+
+If all terms above $K$ vanish, the equality $E=2\|B_{\rm H}\|$ follows directly. Both the monomial and exponential tails of Sections 5 and 11 satisfy the ratio condition, with the respective choices of $r$ there.
+
+\pdfbookmark[1]{A.2. Passage to the real line}{sec42}
+\subsection*{A.2. Passage to the real line}
+
+Take $b_j=4^{-N}\binom{2N}{N+j}$, extended by zero for $j>N$, and $K\sim s\sqrt N$ with $s>1/2$ fixed. For $r=(N-K)/(N+K+1)$ one has $2K(1-r)\to4s^2$, $r^{2K-1}\to e^{-4s^2}$ and $\sqrt N\,b_K\to e^{-s^2}/\sqrt\pi$. Embed the matrix as a step kernel with mesh $\delta=1/\sqrt N$ on the positive half-line. The value on cell $(i,j)$ is $b_{K+i+j}/\delta$, giving exactly the matrix norm by normalized cell indicators. At a fixed pair $(x,y)$ the kernel tends by Stirling's formula to
+
+\begin{equation}
+\fitmath{\frac1{\sqrt\pi}\exp(-(s+x+y)^2).}
+\end{equation}
+
+The bound $b_{K+i+j}\le b_Kr^{i+j}$ supplies a common integrable exponential envelope in $x+y$. Thus convergence holds in Hilbert--Schmidt norm. The distance $E_{K-1}(N)$ tends to $A(s)$ by Section 4. Passing to the limit in (106) proves (98).
+
+\pdfbookmark[1]{A.3. Computing the expansion}{sec43}
+\subsection*{A.3. Computing the expansion}
+
+Scale the half-line coordinate by $x=u/(4s)$ and put $w=1/(4s^2)$. After the unitary change of variables, $\mathcal H_s$ is $e^{-s^2}/(4\sqrt\pi\,s)$ times the operator with kernel
+
+\begin{equation}
+\fitmath{e^{-(u+t)/2}\exp(-w(u+t)^2/4).}
+\end{equation}
+
+Its expansion to any fixed order $m$ has coefficients
+
+\begin{equation}
+\fitmath{A_j(u,t)=e^{-(u+t)/2}\frac{(-1)^j(u+t)^{2j}}{4^j j!},\qquad 0\le j\le m.}
+\end{equation}
+
+Taylor's inequality on the nonnegative real axis bounds the remainder in Hilbert--Schmidt norm by $w^{m+1}\|A_{m+1}\|_{\rm HS}$. In particular $A_0$ is the orthogonal projection onto $\phi(u)=e^{-u/2}$ of norm one.
+
+Put $v_0=\phi$, $\lambda_0=1$, and recursively set
+
+\begin{equation}
+\fitmath{t_j=\sum_{i=1}^j A_i v_{j-i} -\sum_{i=1}^{j-1}\lambda_i v_{j-i},\qquad \lambda_j=\langle\phi,t_j\rangle,\qquad v_j=t_j-\lambda_j\phi.}
+\end{equation}
+
+Truncating the two series for the vector and the eigenvalue at degree $m$ gives an eigenvalue residual $O_m(w^{m+1})$. The vector has norm at least one. The operator is self-adjoint and within $O(w)$ of a rank-one orthogonal projection. Its spectrum near one consists of a single eigenvalue realizing the norm, by the variational principle. The residual therefore controls the error in this norm.
+
+The coefficients are rational since the vectors are polynomials times $\phi$ and the moments of $e^{-u}$ are factorials. In particular $\lambda_1=-6/4$ and $A_1\phi=-(u^2+2u+2)\phi/4$. Thus $\lambda_2=\langle\phi,A_2\phi\rangle+\|A_1\phi\|^2-\lambda_1^2=120/32+76/16-9/4=25/4$. Estimate (98) proves (99) and transfers every higher finite order by the same argument.
+
+\pdfbookmark[1]{A.4. Finite rational enclosures}{sec44}
+\subsection*{A.4. Finite rational enclosures}
+
+The program hankel.py gives, among other values,
+
+\begin{equation}
+\fitmath{0.000011168661543969 < A(3) < 0.000011168661543973,}
+\end{equation}
+
+\begin{equation}
+\fitmath{7.761412413025803302440068\,10^{-9} < A(4) < 7.761412413025803302440071\,10^{-9}.}
+\end{equation}
+
+Here is the certificate method. Write $n=4s^2\ge16$. For the scaled operator $T$ of Section A.3 take
+
+\begin{equation}
+\fitmath{g_j(u)=(u/n)^j e^{-u/2-u^2/(4n)},\qquad T_M=\sum_{j=0}^{M-1}\frac{(-n/2)^j}{j!}\,g_j\otimes g_j.}
+\end{equation}
+
+Put $J_k=\langle g_k,g_0\rangle$. Expanding only the factor $\exp(-ut/(2n))$ gives $\|T-T_M\|\le\delta=(n/2)^M J_{2M}/M!$ by the absolute Taylor remainder and Cauchy--Schwarz. The Gram entries are $J_{i+j}$. Integration by parts gives $J_0+J_1=1$ and $J_k+J_{k+1}=(k/n)J_{k-1}$ for $k\ge1$. For $R_k=J_k/J_{k-1}$ start with $0\le R_{100n}\le100$ and iterate $R_k=(k/n)/(1+R_{k+1})$ backwards, for the integer $n$ used here.
+
+Use $M=n$, take the unit vector parallel to $T_M^{14}g_0$ and compute its Rayleigh quotient $q$ and residual norm $r$ for $T_M$. The program checks $q-\delta\ge3/4$. All eigenvalues of $T$ except its largest lie below $1/4$ since $\|T-A_0\|\le\sqrt{120}/(4n)$. For its Rayleigh quotient $q_*$ on the same vector, the spectral theorem gives
+
+$(\|T\|-q_*)(q_*-1/4)\le (r+\delta)^2$
+
+by integrating $(\|T\|-t)(t-1/4)\le0$. Thus
+
+\begin{equation}
+\fitmath{q-\delta\le\|T\|\le q+\delta+4(r^2+\delta^2).}
+\end{equation}
+
+Enlarge this interval by $6n e^{1-n}$ on both ends for $2\sqrt\pi\,s e^{s^2} A(s)$ using (98). Integer interval arithmetic rounds outwards, with the alternating Machin series for $\pi$ and positive Taylor series with a geometric tail for the exponential.
+
+\pdfbookmark[0]{Appendix B. Finite identification gaps and the Gaussian approximation}{sec45}
+\section*{Appendix B. Finite identification gaps and the Gaussian approximation}
+
+What is the largest difference in pass@N between two populations with exactly the same depth-$B$ observation law? Use failures as in Section 1. A mixture supported on probabilities $p_i$ with masses $w_i$ gives count probabilities $\sum_i w_i\binom Bl p_i^l(1-p_i)^{B-l}$. Equality of these probabilities is equivalent to equality of all moments through degree $B$, by the Bernstein basis. Consequently the worst-case difference is
+
+\begin{equation}
+\fitmath{\Delta_{N,B}=2E_B(N),\qquad E_B(N)=\min_{\deg P\le B}\max_{0\le p\le1}|p^N-P(p)|,}
+\end{equation}
+
+by the duality argument of Section 2.1 \cite{r1,r7}. Known count probabilities remove sampling error but leave this identification problem. All examples below exhibit two actual rational populations. Equality of their observation laws holds for any number of independently sampled tasks.
+
+We give a uniform error bound for the Gaussian limit and prove uniqueness of both Gaussian extremizers. The derivative of the limiting error is strictly negative. Together these facts give a rounding rule for deciding how many attempts per task suffice at a fixed tolerance. We then give independent lower and upper certificates for individual finite gaps.
+
+\pdfbookmark[1]{B.1. A uniform estimate without shifting the degree}{sec46}
+\subsection*{B.1. A uniform estimate without shifting the degree}
+
+\textbf{Theorem B.1.} For all integers $N\ge2$ and $1\le d<N$, with $s=d/\sqrt N$,
+
+\begin{equation}
+\fitmath{A(s)-1/N\le E_d(N)\le A(s)+1/(5N).}
+\end{equation}
+
+Here $A(s)$ is the uniform distance of $f(x)=e^{-x^2/4}$ on $\mathbb R$ from entire functions of type at most $s$, real and bounded on the line. At $d=0$ both errors equal $1/2$.
+
+The lower estimate in Lemma 4.2 uses $A((d+1)/\sqrt N)$. Eliminating this one-degree shift requires control of the highest cosine coefficient. We replace part of the frequency at the boundary by a one-sided integral of nearby frequencies.
+
+\textbf{Proof.} Write $M=\sqrt N$, $\theta=x/M$ and
+
+\begin{equation}
+\fitmath{g(x)=\cos^{2N}(\theta/2),\qquad W(\theta)=\operatorname{sinc}^2(\theta/2),\qquad w(\theta)=1-W(\theta).}
+\end{equation}
+
+On $|x|\le\pi M$ we have
+
+\begin{equation}
+\fitmath{0\le f(x)-g(x)\le\frac{a_N}N,\quad a_N=\frac{2N^2}{3e^2(N-1/2)^2},\qquad 0\le w(\theta) f(x)\le\frac1{3eN}.}
+\end{equation}
+
+Indeed $\cos u\le e^{-u^2/2}$ for $0\le u\le\pi/2$ by integration of $\tan u\ge u$. Write $v=u^2$ and $D(v)=e^{-v}-\cos^2\sqrt v$. Then
+
+\begin{equation}
+\fitmath{D'(v)+D(v)=\frac{\cos u}{u}(\sin u-u\cos u)\le e^{-v/2}v/3,}
+\end{equation}
+
+because $\sin u-u\cos u=\int_0^u t\sin t\,dt\le u^3/3$. Integrating from zero gives $D(v)\le e^{-v/2}v^2/6$. Subtraction of the two $N$th powers gives at most $Nv^2 e^{-(N-1/2)v}/6$, whose maximum gives the bound. The second estimate follows from $w(\theta)\le\theta^2/12$.
+
+Periodizing $W(\theta)F(x)$ for a type-$s$ minimizer $F$ gives a trigonometric polynomial of degree at most $d$ in $\theta$, as proved in Lemma 4.2. We take $F$ even. Replacing $F$ by $f$ in this periodization costs at most $A(s)$ since the weights sum to one. On the central period $g-Wf$ is the difference of the two nonnegative errors just bounded. The noncentral copies contribute at most $e^{-\pi^2 N/4}$. The upper bound follows since $\max\{a_N,1/(3e)\}+Ne^{-\pi^2 N/4}<1/5$. Even cosine polynomials of degree at most $d$ are precisely the polynomials in $p=(1+\cos\theta)/2$ of that degree.
+
+We also have on the entire real line
+
+\begin{equation}
+\fitmath{|f(x)-W(\theta)g(x)|\le\frac{\alpha_N}{N},\qquad \alpha_N=a_N+\frac1{3e}.}
+\end{equation}
+
+On the central period add the two errors. Off it write $x=y+2\pi k M$ with $|y|\le\pi M$. Then $W(\theta)\le w(y/M)$, $g(x)=g(y)\le f(y)$ and $f(x)\le e^{-\pi^2 N/4}$. This proves the estimate.
+
+\pdfbookmark[1]{B.2. Correcting the top mode}{sec47}
+\subsection*{B.2. Correcting the top mode}
+
+Write $E=E_d(N)$ and let $P(p)$ be a best polynomial. Denote by $c$ the coefficient of $\cos(d\theta)$ in $P((1+\cos\theta)/2)$. Suppose for the moment that $|c|\le E+b$ with $b>0$. Define
+
+\begin{equation}
+\fitmath{H(\theta)=1-\int_0^1 2(1-u)e^{-iu\theta}\,du,\qquad \epsilon=b/(E+b).}
+\end{equation}
+
+On the real line $\operatorname{Re} H=w$ by integration, and $|H|^2\le2w$ by averaging $|1-e^{-iu\theta}|^2$. Consequently
+
+\begin{equation}
+\fitmath{|w-\epsilon H|\le(1-\epsilon)w+\epsilon^2.}
+\end{equation}
+
+For $w>0$ this follows by bounding the square root of $w^2-2\epsilon w^2+\epsilon^2|H|^2$ by its tangent at $w^2$. For $w=0$ both $w$ and $H$ vanish.
+
+Use the real function
+
+\begin{equation}
+\fitmath{F(x)=W(\theta)P(p)+c\operatorname{Re}\left(e^{id\theta}(w(\theta)-\epsilon H(\theta))\right).}
+\end{equation}
+
+It extends to an entire function of type at most $d/M$. Indeed $W$ multiplies only the modes through $d-1$ once the top term is canceled. The remaining cosines have frequencies $d/M$ and $(d-u)/M$ for $0\le u\le1$. Its error is at most
+
+\begin{equation}
+\fitmath{\frac{\alpha_N}N+W E+(E+b)((1-\epsilon)w+\epsilon^2)=\frac{\alpha_N}N+E+\frac{b^2}{E+b}.}
+\end{equation}
+
+It remains to choose $b$. For $0<\lambda\le1$ evaluate $P(\lambda(1+\cos\theta)/2)$ at $\theta_j=\pi j/d$ for $0\le j\le d$. Its highest cosine coefficient is $\lambda^d c$, from the leading monomial. Equivalently this coefficient is the alternating sum of the sampled values divided by $d$, with the two endpoints at half weight. This follows by geometric summation on the $2d$ equally spaced angles of the full period.
+
+The samples of the target $\lambda^N\cos^{2N}(\theta/2)$ decrease from $\lambda^N$ to zero. Thus their weighted alternating sum has magnitude at most $\lambda^N/2$, by pairing consecutive terms. In particular,
+
+\begin{equation}
+\fitmath{|c|\le\lambda^{-d}(E+\lambda^N/(2d)).}
+\end{equation}
+
+Put $a=d/N$ and $y=2E d^2/N$. If $y\ge1-a$ take $\lambda=1$ and $b=1/(2d)$. Then $2N b^2/(E+b)=1/(y+a)\le1$.
+
+Otherwise put $u=\log((1-a)/y)$, $\lambda=e^{-u/N}$ and $E+b=E e^{au}/(1-a)$, exactly the displayed upper estimate. Then
+
+\begin{equation}
+\fitmath{\frac{2N b^2}{E+b}=e^{-(1-a)u}\left(\frac{1-(1-a)e^{-au}}a\right)^2\le e^{-(1-a)u}(1+(1-a)u)^2\le4/e.}
+\end{equation}
+
+The first inequality uses $1-e^{-au}\le au$. The second follows by maximization. Since $\alpha_N+2/e\le\alpha_3+2/e<1$ for $N\ge3$, this proves the lower estimate. At $N=2$ it follows from $A(s)\le1/2$. This completes Theorem B.1.
+
+\pdfbookmark[1]{B.3. The Gaussian extremizers}{sec48}
+\subsection*{B.3. The Gaussian extremizers}
+
+A bound on the error curve gives a bound on the required degree if the inverse curve is regular. Here the inverse is continuously differentiable throughout the open range.
+
+\textbf{Theorem B.2.} For each $s>0$ the minimizing entire function for $A(s)$ and its real norming measure are unique. The function $A$ is continuously differentiable on $(0,\infty)$ and $A'(s)<0$ there.
+
+\textbf{Proof.} A real norming measure $\eta$ is a countably additive finite signed Borel measure on $\mathbb R$. It has total variation one, annihilates $\mathcal B_s$ and satisfies $\int f\,d\eta=E=A(s)$. Its existence follows from the duality in Section 4.2. In detail, the dual measure there annihilates $\mathcal B_s\cap C_0(\mathbb R)$. For any bounded type-$s$ function $F$ test $F((1-\delta)x)\operatorname{sinc}(s\delta x)$ and let $\delta\downarrow0$. This gives the assertion for $\mathcal B_s$ by dominated convergence. We may use complex-valued tests by taking real and imaginary parts on the line.
+
+Take an even minimizer $F$ and a symmetric norming measure by averaging over reflection. The average measure still has variation one, since it integrates the residual $r=f-F$ to $E>0$. Every norming measure is supported on the contact set $|r|=E$ with sign $\sigma=r/E$ there. The contacts are discrete by real analyticity. The support is unbounded, since a compactly supported annihilator would have an entire Fourier transform vanishing on $(-s,s)$.
+
+Define
+
+\begin{equation}
+\fitmath{Q_\eta(z)=\int\frac{d\eta(x)}{x-z}.}
+\end{equation}
+
+This is meromorphic off infinity with simple poles at the atoms, by local uniform convergence off the discrete support. If $F_2$ is another minimizer, $H=F-F_2$ vanishes on the support by the same equality of signs. For nonreal $z$, the divided difference $(H(x)-H(z))/(x-z)$ is an entire function of $x$ of type at most $s$, bounded on the line. Its integral gives $H(z)Q_\eta(z)=0$. Thus $F_2=F$.
+
+\pdfbookmark[1]{B.4. Alternation on the real line}{sec49}
+\subsection*{B.4. Alternation on the real line}
+
+We show that zero is a contact and successive contacts on the nonnegative half-line have opposite signs. First consider the best polynomial residual for $p^N$ at degree $d<N$. It must have at least $d+2$ alternating contacts on $[0,1]$. Otherwise there are at most $d+1$ consecutive blocks of like-signed contacts. The set of contacts is finite because the residual is a nonconstant polynomial. Put one simple root between each pair of blocks and choose the sign of the resulting polynomial to agree with the residual on the contacts. Subtracting a sufficiently small positive multiple strictly improves the error by continuity and compactness.
+
+The derivative has at most $d$ distinct zeros in $(0,1)$ since the $(d+1)$st derivative is strictly positive there. Rolle's theorem therefore forces both endpoints to be contacts, and every interior stationary point is a contact. For $d\ge1$ the sign at $p=1$ is positive, since the divided difference of order $d+1$ at the alternating contacts is positive by the mean value theorem.
+
+Now let $d/\sqrt N\to s>0$ and substitute $p=(1+\cos(x/\sqrt N))/2$. The optimal polynomials so transformed are entire of types $d/\sqrt N$ with real norms bounded by $3/2$. Pass to a locally uniform limit using Section 4.1. By Theorem B.1 and convergence of the targets the limit is a minimizer of type $s$, hence $F$. Thus the limiting residual has $r(0)=E$. If two successive nonnegative contacts both have value $E$, the minimum between them is strictly below $E$. For all large $N$ the corresponding finite minimum occurs in the interior and therefore equals $-E_d(N)$. Passage to the limit produces an intervening negative contact, a contradiction. The case of two negative contacts follows by reversing the signs.
+
+\pdfbookmark[1]{B.5. Recovering the measure from its poles}{sec50}
+\subsection*{B.5. Recovering the measure from its poles}
+
+For a symmetric norming measure put
+
+\begin{equation}
+\fitmath{G(z)=-\frac{2F'(z)+zF(z)}E,\qquad W_\eta(w)=\int\frac{x^2}{x^2-w}\,d|\eta|(x),}
+\end{equation}
+
+with the term at $x=0$ taken to be identically zero. Then
+
+\begin{equation}
+\fitmath{G(z) Q_\eta(z)=W_\eta(z^2).}
+\end{equation}
+
+Indeed test the divided differences of $F$ and $F'$ as above. The derivative is bounded on the line by Section 4.1 and Cauchy's estimate. At a support point $F'=f'=-xf/2$ and $F=f-E\sigma$. Consequently
+
+\begin{equation}
+\fitmath{(2F'(z)+zF(z))Q_\eta(z)=-E-zE\int\frac{d|\eta|(x)}{x-z}.}
+\end{equation}
+
+Symmetry gives the identity first off the line and then meromorphically. At every contact $x$, including those outside the support, $G(x)=x\sigma(x)$.
+
+The measure must have an atom at zero. Otherwise $G(0)=0$ and $Q_\eta$ is regular there, while $W_\eta(0)=1$. The poles of $W_\eta$ are the squares of positive support points. It is positive before the first pole, increases strictly from $-\infty$ to $+\infty$ between consecutive poles, and has no nonreal zeros since its imaginary part has the sign of $\operatorname{Im}w$ there. Thus each pole gap has exactly one simple zero.
+
+Between consecutive positive contacts $G$ has at least one positive zero by alternation. Such a zero gives a zero of $W_\eta$ since $Q_\eta$ is regular between contacts. No positive contact can precede the first positive support point, or there would be a zero before the first pole. No positive contact can be missing between consecutive positive support points, or there would be two zeros in one pole gap. Hence every contact belongs to the support. Also every zero of $W_\eta$ is determined by $G$, one per gap.
+
+For two symmetric norming measures $\eta,\nu$, the ratio $W_\eta/W_\nu$ is therefore entire after removal of common zeros and poles. It is positive on the real axis by the matching poles and zeros. It avoids the negative real axis elsewhere since both imaginary parts have the same strict sign. Its principal square root has positive real part, so is constant by a fractional linear map to the unit disk and Liouville's theorem. Thus $Q_\eta$ and $Q_\nu$ are proportional with a positive constant. The residues and total variations give $\eta=\nu$.
+
+For a general norming measure its even part is this $\eta$. The odd part $\xi$ satisfies $|\xi|\le|\eta|$ since the contact signs are even. The measure
+
+\begin{equation}
+\fitmath{d\zeta(x)=\frac{d\xi(x)}x-\left(\int\frac{d\xi(t)}t\right)d\delta_0(x)}
+\end{equation}
+
+is even and annihilates $\mathcal B_s$ by the divided difference at zero. The odd measure has no atom at zero and the other contacts are bounded away from it. Since $\eta$ has an atom at zero, $|\zeta|\le C|\eta|$. A small real perturbation $\eta+\epsilon\zeta$ therefore preserves the contact signs. After normalization it is again an even norming measure, forcing $\zeta$ proportional to $\eta$. Thus $\xi$ is proportional to $x\eta$ off zero. The unbounded support and $|\xi|\le|\eta|$ force this proportion to vanish. This proves uniqueness.
+
+\pdfbookmark[1]{B.6. Differentiating the error}{sec51}
+\subsection*{B.6. Differentiating the error}
+
+Scale to type one, so the target is $f(x/s)$. Then $A(s)$ is the maximum of $\int f(x/s)\,d\mu(x)$ on the weak-star compact unit ball of real measures annihilating $\mathcal B_1\cap C_0(\mathbb R)$. The maximizer is the image of the unique $\eta_s$ above under $x\mapsto sx$. It depends weak-star continuously on $s>0$, since $f(\cdot/s)$ depends continuously on $s$ in the uniform norm and every subsequential limit must maximize at the limiting parameter. Here one may use sequential compactness since $C_0$ is separable.
+
+The map $s\mapsto f(\cdot/s)$ is continuously differentiable in that norm by Gaussian decay. Comparing the difference quotient of the maximum with the two quotients evaluated at the old and new maximizing measures gives
+
+\begin{equation}
+\fitmath{A'(s)=\frac1{2s}\int x^2 f(x)\,d\eta_s(x).}
+\end{equation}
+
+This derivative is continuous by the same compactness argument.
+
+Suppose $A'(s)=0$. Keep $F,r,E$ as above and write $\eta=\eta_s$. For $0<\delta<1/2$ put $h=s\delta$. Then
+
+\begin{equation}
+\fitmath{\int \left(E-\sigma(x)r((1-\delta)x)\right)d|\eta|(x)=E-\int f((1-\delta)x)\,d\eta(x)=O_s(\delta^2).}
+\end{equation}
+
+Indeed the linear Taylor term vanishes by the derivative formula and the second derivative in $\delta$ is uniformly bounded. The integrand on the left is nonnegative. Moreover $(1-\cos(hx))F((1-\delta)x)$ has type at most $s$ and integrates to zero. Multiplying the last nonnegative integrand by $1-\cos(hx)$ and using $(1-\cos(hx))f((1-\delta)x)=O_s(\delta^2)$ gives
+
+\begin{equation}
+\fitmath{E\int(1-\cos(hx))\,d|\eta|(x)=O_s(\delta^2).}
+\end{equation}
+
+Fatou's lemma after division by $h^2$ shows $\int x^2\,d|\eta|<\infty$. Now $x^2\eta$ annihilates $\mathcal B_s$. For a function of strictly smaller type multiply it by $2(1-\cos(ux))/u^2$ and let $u\downarrow0$. The products have type at most $s$ for sufficiently small $u$, and the second moment gives domination. Dilation then extends the conclusion to type $s$. Hence
+
+\begin{equation}
+\fitmath{\int x^2 f\,d\eta=\int x^2 r\,d\eta=E\int x^2\,d|\eta|>0,}
+\end{equation}
+
+contradicting the derivative formula. Since $A$ is nonincreasing, this proves Theorem B.2.
+
+\pdfbookmark[1]{B.7. Rounding the depth}{sec52}
+\subsection*{B.7. Rounding the depth}
+
+\textbf{Corollary B.3.} Fix $0<\eta<1/2$ and let $s=A^{-1}(\eta)$. The least integer depth $b_N$ for which the exact identification diameter is at most $2\eta$ satisfies
+
+\begin{equation}
+\fitmath{b_N=\left\lceil s\sqrt N+O_\eta(N^{-1/2})\right\rceil.}
+\end{equation}
+
+In particular $b_N=\lceil s\sqrt N\rceil$ for all but $O_\eta(\sqrt X)$ integers $N\le X$.
+
+\textbf{Proof.} On a neighborhood of $s$ the derivative is bounded above by a strictly negative constant. By Theorem B.1 all integers $d\ge s\sqrt N+C_\eta/\sqrt N$ suffice and all $d\le s\sqrt N-C_\eta/\sqrt N$ fail for a sufficiently large fixed constant, by monotonicity and the mean value theorem. This gives the rounding statement using strict inequalities at the two margins. If $b_N$ differs from $\lceil s\sqrt N\rceil$, $s\sqrt N$ must lie within $C_\eta/\sqrt N$ of an integer $j$. Squaring gives $|N-j^2/s^2|\le C'_\eta$. There are $O_\eta(\sqrt X)$ possible $j$, each with boundedly many exceptional $N$.
+
+\pdfbookmark[1]{B.8. Rational populations}{sec53}
+\subsection*{B.8. Rational populations}
+
+The numerical search is only a way to propose data. Each record in \textbf{finite/certificates.jsonl} contains integers $N,B$, exponents $b,t$, an increasing list of $B+2$ integer sites $a_0,\ldots,a_{B+1}$ and $B+1$ integer polynomial coefficients $c_0,\ldots,c_B$. Put $Q=2^b$, $C=2^t$, $p_i=a_i/Q$. The field names for $b,t$ are \textbf{bits} and \textbf{coeff}. The first and last sites are zero and $Q$.
+
+Define rational numbers
+
+\begin{equation}
+\fitmath{d_i=\prod_{j\ne i}(a_i-a_j),\qquad u_i=1/|d_i|,\qquad \sigma_i=\operatorname{sign}(d_i)=(-1)^{B+1-i}.}
+\end{equation}
+
+Give $P_+$ the sites with $\sigma_i=1$ and $P_-$ those with $\sigma_i=-1$. Give each assigned site mass proportional to $u_i$, including the site at zero. Each population has total mass one.
+
+Comparing coefficients of degree $B+1$ in Lagrange interpolation on the integer sites gives
+
+\begin{equation}
+\fitmath{\sum_{i=0}^{B+1}\frac{a_i^k}{d_i}=0,\qquad 0\le k\le B.}
+\end{equation}
+
+In particular the two normalizing factors are equal. Thus the two populations have identical moments through $B$ and exactly the same count probabilities. They have rational sites and masses, so each can also be realized by sampling uniformly with replacement from a finite list with repetitions, without reporting the list index.
+
+Write $T_\pm=\int p^N\,dP_\pm(p)$. The lower certificate is $T_+-T_-$. It needs only the sites and the chosen evaluation precision. The program \textbf{pairs.py} multiplies all unnormalized weights by $\min_i|d_i|$ and rounds each resulting fraction outwards on a dyadic grid. It encloses $p_i^N$ independently by repeated squaring with outward rounding after every multiplication. All terms are nonnegative within each population. Dividing the lower numerator by the upper mass and conversely encloses both targets.
+
+For selected rows \textbf{literal.py} also constructs both full lists of integer masses using the least common multiple of $|d_i|$. It compares their unnormalized moment vectors and every count numerator over a common denominator. With $m_i$ denoting one such list, start with $M(k,0)=\sum_i m_i a_i^k$ and use
+
+\begin{equation}
+\fitmath{M(k,l+1)=Q M(k,l)-M(k+1,l).}
+\end{equation}
+
+The count numerator is $\binom Bk M(k,B-k)$, with denominator $Q^B\sum m_i$. This direct equality test uses no rounding.
+
+\pdfbookmark[1]{B.9. An independent upper bound}{sec54}
+\subsection*{B.9. An independent upper bound}
+
+Let $T_j$ and $U_j$ denote the Chebyshev polynomials of the first and second kinds in this subsection. The upper certificate uses
+
+\begin{equation}
+\fitmath{P(p)=C^{-1}\sum_{j=0}^B c_j T_j(2p-1),\qquad r(p)=p^N-P(p).}
+\end{equation}
+
+It requires neither the population masses nor the proposed search accuracy. The file \textbf{upper.py} verifies $a_{i+1}-a_i>2$ and brackets the derivative of $r$ at both ends of each interior interval $[(a_i-1)/Q,(a_i+1)/Q]$. The signs must be strictly opposite. Thus each of the $B$ disjoint intervals contains a stationary point. These exhaust all interior stationary points by the Rolle argument of Section B.4.
+
+To bound the error throughout these small intervals, use
+
+\begin{equation}
+\fitmath{|r''(p)|\le L=N(N-1)+C^{-1}\sum_{j=1}^B 4j^4|c_j|.}
+\end{equation}
+
+Indeed $dT_j(2p-1)/dp=2j U_{j-1}(2p-1)$ and $U_{j-1}(\cos\theta)=\sum_{k=0}^{j-1}\cos((j-1-2k)\theta)$. These identities follow from the angle formulas by continuity at the endpoints. The first derivative has norm at most $2j^2$, and a second application gives the stated bound on the second derivative.
+
+Every bracketed stationary point is within $1/Q$ of its site. Taylor expansion from that point, using the vanishing derivative there, yields the global bound
+
+\begin{equation}
+\fitmath{\Delta_{N,B}\le 2\max_i |r(p_i)|+L/Q^2.}
+\end{equation}
+
+The verifier also checks $\sigma_i r(p_i)>0$ at all sites. Consequently $2\min_i \sigma_i r(p_i)$ gives another lower bound, by alternation or integration against $P_+-P_-$. It is checked separately from the direct target calculation.
+
+The upper program evaluates powers from the leading exponent bit and both Chebyshev families by forward recurrence, rounding down and up after each nonintegral step. For a signed multiplier it orders the two products before rounding. The extra working precision in this recurrence affects the ability to certify a sign. Every decision is made on the actual enclosing interval. A failed sign test would reject the proposal.
+
+\pdfbookmark[1]{B.10. Proposing the data}{sec55}
+\subsection*{B.10. Proposing the data}
+
+The exchange in \textbf{propose.py} begins near the extrema of a degree-$(B+1)$ Chebyshev polynomial. At the current sites solve $P(p_i)=p_i^N-\sigma_i e$ for the degree-$B$ polynomial and the common residual $e$. The leading divided difference gives
+
+\begin{equation}
+\fitmath{e=\frac{\sum_i p_i^N/d_i}{\sum_i 1/|d_i|},}
+\end{equation}
+
+with real site differences during generation. The first $B+1$ equations then give $P$ by Newton interpolation. To exchange sites, find between each two consecutive sites a derivative with the sign of the secant. Consecutive such derivatives bracket a new stationary point. The program uses Newton steps safeguarded by bisection and takes these stationary points as the next interior sites. At termination it rounds sites and coefficients to the recorded dyadic grids. No assertion about convergence of this numerical procedure is needed for certification.
+
+\pdfbookmark[1]{B.11. Results}{sec56}
+\subsection*{B.11. Results}
+
+The 259 records include every depth from 1 through 99 at $N=100$ and from 1 through 128 at $N=1{,}000$, together with additional cases. For each row let $l$ be the lower bound from the exhibited pair, $a$ the alternating lower bound and $u$ the uniform upper bound. The integer checks give
+
+\begin{equation}
+\fitmath{0<\min(l,a)\le\Delta_{N,B}\le u,\qquad u-\min(l,a)\le2^{-204}\min(l,a).}
+\end{equation}
+
+The file \textbf{bounds.csv} gives rational endpoints. In every row the upper and lower endpoints round to the same 60 significant digits in \textbf{digits.csv}. The table rounds the diameter to eleven significant digits.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering\small
+\fittable{\begin{tabular}{@{}rrr@{}}
+\toprule
+Depth $B$ & $\Delta_{100,B}$ & $\Delta_{1000,B}$ \\
+\midrule
+1 & 0.94500297210 & 0.99211607219 \\
+2 & 0.84253895883 & 0.97423854689 \\
+4 & 0.61619181141 & 0.92096952640 \\
+8 & 0.27031304369 & 0.78330219797 \\
+10 & 0.16298264508 & 0.71080419377 \\
+16 & 0.023672414000 & 0.50860739918 \\
+20 & 0.0045416016680 & 0.39466032321 \\
+32 & $4.7924264072\times10^{-6}$ & 0.15910946381 \\
+50 & $4.1703566461\times10^{-13}$ & 0.025992536359 \\
+64 & $3.6648679571\times10^{-21}$ & 0.0042712244082 \\
+\bottomrule
+\end{tabular}}
+\end{minipage}\par\medskip
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{figures/fig2.pdf}
+\caption{Largest difference in pass probability compatible with one exact count distribution. The right panel separates the two consecutive budgets on either side of a one-point diameter at $N=1{,}000$. Straight segments join certified integer budgets.}
+\end{figure}
+
+For example, at $B=16$ two nine-atom populations have identical probabilities for all 17 possible counts, yet their pass@1000 values round to 0.35891130648 and 0.86751870567. Their equality of count laws persists under the adaptive depth cap of Section 2.1. In either experiment the worst-case expected absolute error is at least half their gap, exceeding $0.2543$ for every $m$. For the fixed bank this is a lower bound from two priors as in Proposition 2.2. It does not assert equality of the count laws of two distinct deterministic labeled banks.
+
+To limit the entire identification diameter at $N=1{,}000$ to one percentage point uniformly over possible count laws requires exactly 58 attempts per task. The diameters at 57 and 58 are respectively greater than 0.0110162 and less than 0.0096746. For a worst-case absolute error of one percentage point uniformly over exactly known count laws, the relevant diameter is 0.02, requiring 53 attempts. Indeed the midpoint of the possible target range attains half its width, and the two endpoints force this much error. These statements use monotonicity and certified comparisons at adjacent depths. They concern identification alone. Finite sampling can increase the risk.
+
+At $N=10^{12}, B=64$ the exhibited gap exceeds 0.99999991679. A different test uses $N=10^6, B=1{,}000$, so that $B/\sqrt N=1$. Its diameter lies strictly between 0.16444167206228 and 0.16444167206229. Inverting the two inequalities of Theorem B.1 using the full rational endpoints gives
+
+\begin{equation}
+\fitmath{0.082220636031<A(1)<0.082221836032.}
+\end{equation}
+
+The finite values in \textbf{finite/curve.csv} are coordinates for plotting. The files \textbf{finite/hidden.csv} and \textbf{finite/observed.csv} give selected pairs and their common count laws as decimals. Integer checks use the original dyadic sites. The reproduction guide in \textbf{finite/README.md} describes the verification commands and the optional search.
+
+\pdfbookmark[1]{B.12. What finite sampling adds}{sec57}
+\subsection*{B.12. What finite sampling adds}
+
+Even at 128 attempts on each of 80 million tasks, the worst-case expected absolute error of pass@1000 exceeds one percentage point in either model. The test uses a population pair from Section B.8 at a smaller depth and evaluates both count laws at the actual observation depth. Section B.14 strengthens this bound with a different population pair.
+
+\textbf{Proposition B.4.} Let two population laws have targets differing by $2e>0$ and depth-$B$ count probabilities $q_+,q_-$. Put
+
+\begin{equation}
+\fitmath{c=\sum_k\frac{(q_+(k)-q_-(k))^2}{\min(q_+(k),q_-(k))},}
+\end{equation}
+
+omitting common zeros and assuming common support. Then
+
+\begin{equation}
+\fitmath{R_{\rm pop}\ge e(1-\sqrt{mc}/2),\qquad R_{\rm fix}\ge e(1-\sqrt{mc}/2)-\sqrt c/2.}
+\end{equation}
+
+\textbf{Proof.} Write $Q_\pm=q_\pm^{\otimes m}$, $W=\min(Q_+,Q_-)$ pointwise and $H^2=\sum(\sqrt{Q_+}-\sqrt{Q_-})^2$. The one-row squared distance is at most $c/4$ by rationalizing the difference. The affinity $1-H^2/2$ is the $m$th power of the one-row affinity. Hence $H\le\sqrt{mc}/2$, and $\sum W\ge1-H$ by Cauchy--Schwarz. The two-point argument of Section 2.3 gives the population bound.
+
+For the fixed bank draw independent task probabilities under either prior. Let $t_\pm$ be the conditional means of the bank target given the counts, with means $T_\pm$ under $Q_\pm$. Their standard deviations are at most $1/(2\sqrt m)$ by total variance. Since $0\le1-W/Q_\pm\le2|1-\sqrt{Q_\mp/Q_\pm}|$, Cauchy--Schwarz gives
+
+\begin{equation}
+\fitmath{\left|\sum W(t_\pm-T_\pm)\right|\le H/\sqrt m.}
+\end{equation}
+
+By conditional Jensen and the triangle inequality, the average risk under the two priors is at least $\tfrac12\sum W|t_+-t_-|$, hence at least $e(1-H)-H/\sqrt m$. This proves the claim. In particular, exact matching gives both risks at least $e$.
+
+\pdfbookmark[1]{B.13. Certified task counts}{sec58}
+\subsection*{B.13. Certified task counts}
+
+For $N=1{,}000$ the following thresholds are lower bounds. At most $B$ attempts per task and any $m\le M$ yield minimax expected absolute error strictly greater than $\eta$. Each row uses the sites recorded at depth $d$ and the same masses as in Section B.8.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering\small
+\fittable{\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$B$ & $d$ & $e>$ & $c<$ & $M$ & $\eta$ \\
+\midrule
+53 & 52 & 0.01026 & $4.83\times10^{-31}$ & $5\times10^{27}$ & 0.01 \\
+58 & 51 & 0.01155 & $1.42\times10^{-24}$ & $5\times10^{22}$ & 0.01 \\
+64 & 51 & 0.01155 & $2.87\times10^{-21}$ & $2\times10^{19}$ & 0.01 \\
+96 & 51 & 0.01155 & $4.07\times10^{-13}$ & $10^{11}$ & 0.01 \\
+128 & 50 & 0.01299 & $2.58\times10^{-9}$ & 80,000,000 & 0.01 \\
+160 & 50 & 0.01299 & $1.98\times10^{-7}$ & 900,000 & 0.01 \\
+192 & 49 & 0.01458 & $5.77\times10^{-6}$ & 30,000 & 0.01 \\
+58 & 57 & 0.005508 & $5.22\times10^{-34}$ & $6\times10^{31}$ & 0.005 \\
+\bottomrule
+\end{tabular}}
+\end{minipage}\par\medskip
+
+The program \textbf{finite/sample\_floor.py} rounds the exact masses and the powers $p_i^N$ down in units of $1/S$ with $S=2^{224}$. The error in each population target is at most $(d+3)/S$. It computes the count probabilities by starting at a unit mass at zero and updating each entry to $(1-p_i)v_k+p_i v_{k-1}$ with downward rounding on the same grid. Each step adds at most $1/S$ to the maximum error. Combining with the rounded masses gives error at most $(B+d+2)/S$ per probability. The program uses the lower endpoints in the denominator of $c$, an upper bound for the absolute difference in the numerator and rounds each term upward. With the tabulated bounds $e_0,c_0$ it checks
+
+\begin{equation}
+\fitmath{4(e_0-\eta)^2>c_0(e_0\lceil\sqrt M\rceil+1)^2,\qquad e_0>\eta.}
+\end{equation}
+
+Proposition B.4 now gives each conclusion. A second check, \textbf{finite/affinity.py}, evaluates the binomial terms by integer powers and bounds the one-row affinity from below by summing lower bounds on $\sqrt{q_+(k)q_-(k)}$. If this gives $r$, the proof applies with $2(1-r)$ in place of $c/4$. Both checks use only the sites of the proposed populations.
+
+\pdfbookmark[1]{B.14. Practical budgets in both experiments}{sec59}
+\subsection*{B.14. Practical budgets in both experiments}
+
+At the first four budgets we compare lower bounds for pass@1000 with the population bounds in [7, Table 2]. For each budget we use a new population pair and bound the product overlap directly. The last column gives strict lower bounds for both experiments. A dash marks a budget outside the earlier table.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering\small
+\fittable{\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Tasks $m$ & Depth $B$ & $\min(e,g)>$ & $\alpha_m>$ & Earlier bound & Risk $>$ \\
+\midrule
+128 & 16 & 0.362398 & 0.93343 & 0.31929690 & 0.3382 \\
+128 & 64 & 0.230043 & 0.81751 & 0.13400174 & 0.1880 \\
+10,000 & 64 & 0.144388 & 0.84710 & 0.06756767 & 0.1223 \\
+128 & 256 & 0.082550 & 0.62015 & 0.00790706 & 0.0511 \\
+500,000,000 & 128 & 0.013375 & 0.77872 & -- & 0.01 \\
+10,000,000 & 160 & 0.013316 & 0.75124 & -- & 0.01 \\
+600,000 & 192 & 0.015061 & 0.69088 & -- & 0.01 \\
+\bottomrule
+\end{tabular}}
+\end{minipage}\par\medskip
+
+Order the two laws by decreasing target $T$ for the failure functional. With the notation of Section B.12 let $\alpha_m=\sum W$, $\alpha_0=1$. For one row put
+
+\begin{equation}
+\fitmath{d_k=\mathbb E_+[p^N\mid X=k]-\mathbb E_-[p^N\mid X=k],\qquad g=\tfrac12\sum_k\min\{d_kq_+(k),d_kq_-(k)\}.}
+\end{equation}
+
+\textbf{Proposition B.5.} If $g>0$, both risks are at least $\min(e,g)\alpha_m$. This bound holds also for fewer tasks or smaller depths.
+
+\textbf{Proof.} Section 2.3 gives $e\alpha_m$ for populations. For fixed banks use B.12, replacing the absolute posterior difference by its signed value. This difference is the average of $d_{X_i}$ over rows. By symmetry the bound is $\tfrac12\sum_k d_k W_1(k)$, where $W_1$ is the first marginal of $W$. Pointwise, by factoring out the smaller or larger first-row probability,
+
+\begin{equation}
+\fitmath{\alpha_{m-1}\min(q_+,q_-)\le W_1\le\alpha_{m-1}\max(q_+,q_-).}
+\end{equation}
+
+Using both inequalities handles either sign of $d_k$, giving $g\alpha_{m-1}$. Overlap decreases weakly with the number of tasks by marginalization, and a deeper row can simulate a shallower one. This proves the proposition.
+
+\pdfbookmark[1]{B.15. Computing overlap by splitting likelihood ratios}{sec60}
+\subsection*{B.15. Computing overlap by splitting likelihood ratios}
+
+For each outcome let $a,c$ be its masses under the two hypotheses. Replace it by two outcomes with nonnegative mass pairs summing to $(a,c)$. This can only decrease overlap, even in any independent product. For other masses $u,v$ one has
+
+\begin{equation}
+\fitmath{\sum_i\min(a_i u,c_i v)\le\min(au,cv).}
+\end{equation}
+
+Equality holds for a common likelihood ratio $a_i/c_i$. Thus we may combine outcomes with the same ratio. Deleting outcomes or reducing either mass always gives a lower bound.
+
+For a block of $k$ rows take $h=1+1/\lfloor H/\sqrt k\rfloor$ and ratios $h^j$, $-L\le j\le L$. Drop ratios at or outside the two extreme grid points. Split each remaining pair between adjacent grid ratios by linear interpolation, using the $c$ masses as weights. Combine equal ratios. To double a block, two ratio indices add under products. Thus the two mass arrays separately undergo convolution. Drop indices outside $[-L,L]$. For an odd size include one more independent row split on the same grid. Then split again onto the grid for the new size. Recursing from $m$ through its integer halves needs only $O(\log m)$ block sizes.
+
+In this recursion we distinguish exact grouped masses from their lower bounds. The exact masses after each split or product have the prescribed ratios. Their stored lower endpoints in units of $2^{-80}$ need not have these ratios. Convolve the endpoints as lower bounds for the exact grouped products. Before the next split one may reduce the masses to those endpoints and then split exactly, restoring the ratio property. This proves validity through every rounding. Finally sum the smaller endpoints at each index.
+
+In \textbf{finite/grid.json}, each pair $[x,w]$ specifies probability $x/D$ and integer weight $w$ normalized within its population. The sites and weights were proposed by numerical optimization using one-row Hellinger distance. \textbf{finite/grid.py} computes the binomial sums and posterior moments by integers, rounds each signed contribution to $g$ down and checks every displayed lower bound. Its polynomial products use base $2^{256}$. Each coefficient is at most $2^{160}$ since each input has sum at most $2^{80}$, so no carry is possible.
+
+A second implementation, \textbf{finite/grid\_second.py}, stores the lower mass of one law in units of $2^{-96}$ and obtains the other mass from the exact likelihood ratio. It evaluates the convolutions by ordinary sums. For the posterior differences it rounds the two conditional means in opposite directions. The two programs agree to eight decimal places after rounding down.
+
+\textbf{Contributions and use of AI.} Wonho Kim initiated and directed this study to sharpen existing lower bounds on the error of pass@N extrapolation. OpenAI Codex developed the mathematical arguments, wrote and ran the search and verification code, and drafted the proofs and manuscript. The author takes responsibility for the paper and the accompanying materials. This work has not been peer reviewed.
+
+\begin{thebibliography}{99}
+
+\bibitem{r1} P. Dewasurendra. \href{https://andotheror.github.io/p/extrapolation-is-an-assumption-sharp-limits-for-pass-k-forecasting.html}{Extrapolation Is an Assumption. Sharp Limits for Pass@k Forecasting}. Preprint, July 2026. \href{https://github.com/andotheror/passk-forecasting-limits/blob/main/main.tex}{Manuscript source}.
+
+\bibitem{r2} D. J. Newman and T. J. Rivlin. \href{https://research.ibm.com/publications/approximation-of-monomials-by-lower-degree-polynomials}{Approximation of monomials by lower degree polynomials}. Aequationes Mathematicae 14, 451--455, 1976.
+
+\bibitem{r3} Pranav Singh and Prashant Singh. \href{https://arxiv.org/abs/2609.09245}{What Fixed-Rollout pass@k Evaluations Can Identify}. arXiv:2609.09245, 2026.
+
+\bibitem{r4} K. Ye. \href{https://arxiv.org/abs/2611.21266}{Variance-adaptive confidence regions for fixed-benchmark binomial mixtures, with application to LLM evaluation}. arXiv:2611.21266v2, 2026.
+
+\bibitem{r5} R. K. Vinayak, W. Kong, G. Valiant and S. Kakade. \href{https://proceedings.mlr.press/v97/vinayak19a.html}{Maximum Likelihood Estimation for Learning Populations of Parameters}. ICML 2019, Proceedings of Machine Learning Research 97, 6448--6457, 2019.
+
+\bibitem{r6} Y. Polyanskiy and Y. Wu. \href{https://arxiv.org/abs/1902.05616}{Dualizing Le Cam's method for functional estimation, with applications to estimating the unseens}. arXiv:1902.05616v2, 2021.
+
+\bibitem{r7} J. Zhang, X. Wen and Y. Chen. \href{https://arxiv.org/abs/2612.08876}{Statistical Limits and Adaptive Estimation of pass@N}. arXiv:2612.08876v1, 2026.
+
+\bibitem{r8} M. I. Ganzburg. \href{https://arxiv.org/pdf/2103.09376\#page=5}{Asymptotic Behaviour of the Error of Polynomial Approximation of Functions Like} $|x|^{\alpha+i\beta}$. Computational Methods and Function Theory 21, 73--94, 2021. Theorem numbers follow arXiv:2103.09376v2.
+
+\bibitem{r9} M. H. Gutknecht and L. N. Trefethen. \href{https://epubs.siam.org/doi/10.1137/0719022}{Real Polynomial Chebyshev Approximation by the Carathéodory--Fejér Method}. SIAM Journal on Numerical Analysis 19, 1982.
+
+\bibitem{r10} E. Carneiro, F. Littmann and J. D. Vaaler. \href{https://arxiv.org/abs/1008.4969}{Gaussian Subordination for the Beurling--Selberg Extremal Problem}. Transactions of the American Mathematical Society 365, 3493--3534, 2013.
+
+\bibitem{r11} A. Aggarwal and J. Alman. \href{https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.CCC.2022.22}{Optimal-Degree Polynomial Approximations for Exponentials and Gaussian Kernel Density Estimation}. CCC 2022, LIPIcs 234, 22:1--22:23, 2022. Numbering follows the \href{https://arxiv.org/pdf/2205.06249\#page=3}{arXiv version}.
+
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,14 @@
+PASS 259 rational pairs and uniform error certificates
+derivative brackets 16342
+dyadic sites 16860
+N 2 cases 1 largest B 1
+N 3 cases 2 largest B 2
+N 4 cases 3 largest B 3
+N 10 cases 9 largest B 9
+N 100 cases 99 largest B 99
+N 1000 cases 131 largest B 256
+N 10000 cases 1 largest B 100
+N 1000000 cases 6 largest B 1000
+N 1000000000 cases 6 largest B 128
+N 1000000000000 cases 1 largest B 64
+worst relative slack at most 2^-204

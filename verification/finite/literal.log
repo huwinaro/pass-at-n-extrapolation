@@ -1,0 +1,4 @@
+PASS 100 10 mass denominator bits 8079 moments 11 count probabilities 11
+PASS 1000 16 mass denominator bits 20757 moments 17 count probabilities 17
+PASS 1000 32 mass denominator bits 82261 moments 33 count probabilities 33
+PASS 1000 64 mass denominator bits 336147 moments 65 count probabilities 65
