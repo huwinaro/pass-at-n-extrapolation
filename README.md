@@ -1,9 +1,9 @@
 # Sharp minimax error for pass@N extrapolation
 
 **Wonho Kim** · Pohang University of Science and Technology (POSTECH)  
-[Zenodo preprint](https://doi.org/10.5281/zenodo.25556987) · [Paper](Kim_Pass_at_N.pdf) · [Verification archive](Kim_Pass_at_N_supplement.zip) · [Source](verification/paper.tex) · [BibTeX](reference.bib)
+[**Interactive demo**](https://huwinaro.github.io/pass-at-n-extrapolation/#demo) · [Zenodo preprint](https://doi.org/10.5281/zenodo.25556987) · [Paper](Kim_Pass_at_N.pdf) · [Verification archive](Kim_Pass_at_N_supplement.zip) · [Source](verification/paper.tex) · [BibTeX](reference.bib)
 
-**How much can 16 attempts tell us about 1,000?** Two explicit populations give exactly the same probability for every possible count of failures in 16 attempts. Yet their pass@1000 values are **35.89%** and **86.75%**. To check all 17 equalities with integer arithmetic, download the repository, open [index.html](index.html) in a browser and select **Verify the two laws**. The demo works offline.
+**How much can 16 attempts tell us about 1,000?** Two explicit populations give exactly the same probability for every possible count of failures in 16 attempts. Yet their pass@1000 values are **35.89%** and **86.75%**. [Check all 17 equalities in your browser](https://huwinaro.github.io/pass-at-n-extrapolation/#verify) by selecting **Verify the two laws**. The calculation uses exact integers. To run it offline, download the repository and open [index.html](index.html).
 
 The question concerns what a benchmark can identify. For a task with per-attempt failure probability *p*, fresh attempts are conditionally independent. We observe one failure count per task and want to estimate the mean of 1 − *p*ᴺ. All examples use constructed distributions. The paper contains no measurements of deployed models.
 
